@@ -6,7 +6,7 @@ import UnderstoryKit
 enum EmptyState {
     static let noComputer = PoiseEmptyStateContent(
         title: "No computer yet",
-        message: "Agents run on your Mac or Linux computer. Connect one with the code it shows.",
+        message: "Agents run on your Mac or Linux computer. Connect one to begin.",
         actionTitle: "Connect a Computer")
     static let noProject = PoiseEmptyStateContent(
         title: "No project yet", message: "Add a project folder. Agents work inside it.", actionTitle: "Add Project")

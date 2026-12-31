@@ -19,12 +19,14 @@ public actor ThreadServer {
 
     public init(service: any ThreadService) { self.service = service }
 
-    public func start(identity: HostIdentity, home: HostHome, addresses: [String] = NetworkAddresses.current) throws
-        -> HostAccess
-    {
+    public func start(
+        identity: HostIdentity, home: HostHome,
+        addresses: @escaping @Sendable () -> [String] = { NetworkAddresses.current },
+        isMine: @escaping @Sendable (String, String) async -> Bool = { _, _ in false }
+    ) throws -> HostAccess {
         let access = try HostAccess(
             identity: identity, folder: home.folder, revoked: { [weak self] in await self?.cutOff($0) },
-            address: { [weak self] in (addresses, UInt16(await self?.port ?? 0)) })
+            addresses: addresses, isMine: isMine)
         self.access = access
         return access
     }
@@ -82,7 +84,9 @@ public actor ThreadServer {
         try? await line.executeThenClose { inbound, outbound in
             let session = DeviceSession(service: service, host: access, limit: limit, outbound: outbound)
             sessions[key] = (session, channel)
-            try await session.run(inbound) { deadline.cancel() }
+            let ends = (channel.remoteAddress?.ipAddress ?? "", channel.localAddress?.ipAddress ?? "")
+            channel.closeFuture.whenComplete { _ in Task { await session.leave() } }
+            try await session.run(inbound, from: ends.0, at: ends.1) { deadline.cancel() }
         }
         sessions[key] = nil
     }

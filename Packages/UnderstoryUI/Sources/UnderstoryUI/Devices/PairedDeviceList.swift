@@ -12,18 +12,18 @@ struct PairedDeviceList: View {
     static func revocation(of device: String, from computer: String) -> PoiseConfirmationContent {
         PoiseConfirmationContent(
             title: "Revoke \(device)?", consequence: "It is disconnected from \(computer) at once.",
-            recovery: "To use it again, pair it with a new code.", confirmTitle: "Revoke Device",
+            recovery: "To use it again, connect it again.", confirmTitle: "Revoke Device",
             cancelTitle: "Keep Device")
     }
 
     var body: some View {
-        SheetFrame(title: "Devices paired with \(computer.name)", onDone: { dismiss() }) {
+        SheetFrame(title: "Devices connected to \(computer.name)", onDone: { dismiss() }) {
             if let devices, devices.isEmpty {
-                Text("No device is paired yet.").font(PoiseTypography.reading).foregroundStyle(Color.poiseMid)
+                Text("No device has connected yet.").font(PoiseTypography.reading).foregroundStyle(Color.poiseMid)
             }
             ForEach(devices ?? []) { device in
                 PoiseActionRow(
-                    device.name, hint: "Paired \(device.pairedAt.formatted(date: .abbreviated, time: .omitted))",
+                    device.name, hint: "Since \(device.pairedAt.formatted(date: .abbreviated, time: .omitted))",
                     buttonTitle: "Revoke"
                 ) { revoking = device }
             }

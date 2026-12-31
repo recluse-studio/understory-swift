@@ -12,6 +12,7 @@ struct UnderstoryApp: App {
         let model = AppLaunch.model()
         let notices = NeedsYouNotice { model.opening = $0 }
         model.onNotice = notices.send
+        model.onAsking = notices.sendAsking
         _model = State(initialValue: model)
         self.notices = notices
     }

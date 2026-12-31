@@ -1,5 +1,6 @@
 // Opens a TLS line to a host from the understory command, on Mac and Linux alike.
 import Foundation
+import NIOConcurrencyHelpers
 import NIOCore
 import NIOPosix
 import NIOSSL
@@ -7,6 +8,9 @@ import UnderstoryKit
 
 public actor CommandChannel: FrameChannel {
     private let channel: any Channel
+    private let shown: NIOLockedValueBox<Data>
+    /// Known once the first frame has arrived.
+    public nonisolated var certificateMark: Data { shown.withLockedValue { $0 } }
     private let outbound: AsyncStream<ByteBuffer>.Continuation
     private var frames: AsyncThrowingStream<Data, any Error>.Iterator
 
@@ -21,17 +25,20 @@ public actor CommandChannel: FrameChannel {
     private init(_ address: String, _ computer: PairedComputer) async throws {
         var settings = TLSConfiguration.makeClientConfiguration()
         settings.minimumTLSVersion = .tlsv13
-        // The callback below replaces the usual check: only the paired certificate will do.
+        // The callback below replaces the usual check: only the known certificate will do, or any the first time.
         settings.certificateVerification = .noHostnameVerification
         let context = try NIOSSLContext(configuration: settings)
-        let mark = computer.certificateMark
+        let mark = computer.isAsking ? nil : computer.certificateMark
+        let shown = NIOLockedValueBox(Data())
         let line = try await ClientBootstrap(group: .singletonMultiThreadedEventLoopGroup)
             .connectTimeout(.seconds(5))
             .connect(host: address, port: Int(computer.port)) { channel in
                 channel.eventLoop.makeCompletedFuture {
                     let tls = try NIOSSLClientHandler(context: context, serverHostname: nil) { chain, verdict in
-                        let isPaired = (try? chain.first?.toDERBytes()).map { HostCertificate.mark(of: $0) == mark }
-                        verdict.succeed(isPaired == true ? .certificateVerified : .failed)
+                        let seen = (try? chain.first?.toDERBytes()).map(HostCertificate.mark) ?? Data()
+                        shown.withLockedValue { $0 = seen }
+                        let isRight = !seen.isEmpty && (mark == nil || seen == mark)
+                        verdict.succeed(isRight ? .certificateVerified : .failed)
                     }
                     let line = channel.pipeline.syncOperations
                     try line.addHandler(tls)
@@ -40,6 +47,7 @@ public actor CommandChannel: FrameChannel {
                 }
             }
         channel = line.channel
+        self.shown = shown
         let (sending, outbound) = AsyncStream.makeStream(of: ByteBuffer.self)
         let (received, inbound) = AsyncThrowingStream.makeStream(of: Data.self)
         self.outbound = outbound

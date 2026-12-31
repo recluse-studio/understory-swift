@@ -15,7 +15,7 @@ A calm place to supervise coding agents, rewritten in Swift for Mac, iPhone, iPa
 | Platform | What it gets |
 |---|---|
 | Mac, Apple silicon, macOS 27 | The app and the host that runs the agents |
-| iPhone and iPad, iOS 27 | The app, paired with a Mac or Linux host |
+| iPhone and iPad, iOS 27 | The app, connected to a Mac or Linux host with one button |
 | Linux | The host and the `understory` command, always free. No window |
 
 MIT licensed. See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md).

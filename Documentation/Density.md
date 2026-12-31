@@ -28,13 +28,13 @@ Poise 3.1.0's information and feature density checks, run on 30 December 2026 ag
 ## Stage 6: settings
 
 - `poise budget` counted 151 controls over 28 pages, and 4 pages with no way to reset.
-- 10 of the 156 entries become the 9 controls (two auto-settle entries merge). 25 move beside the work, 27 belong to macOS or iOS, 38 become one fixed default, and 56 go with their feature.
+- 10 of the 156 entries become the 8 controls (two auto-settle entries merge). 25 move beside the work, 27 belong to macOS or iOS, 38 become one fixed default, and 56 go with their feature.
 
 | New threads | Devices | Attention |
 |---|---|---|
 | Agent | Allow other devices | Notify when a thread needs me |
-| Permission | Pair a device | Settle finished threads after |
-| Work in | Paired devices | Keep this Mac awake while agents work |
+| Permission | Connected devices | Settle finished threads after |
+| Work in | | Keep this Mac awake while agents work |
 
 Below them: Reset to Defaults, and How It Works.
 

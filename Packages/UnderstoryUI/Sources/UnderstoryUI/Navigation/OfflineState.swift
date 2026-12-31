@@ -11,6 +11,10 @@ struct OfflineState: View {
         switch status {
         case .refused(let reason):
             PoiseEmptyStateContent(title: "\(name) would not connect", message: reason, actionTitle: "Try Again")
+        case .waiting:
+            PoiseEmptyStateContent(
+                title: "Allow this \(ThisDevice.name) on \(name)",
+                message: "Open Understory there and press Allow. On Linux, run understory allow.")
         case .connecting, .connected:
             PoiseEmptyStateContent(title: "Connecting to \(name)", message: "This usually takes a moment.")
         case .offline:

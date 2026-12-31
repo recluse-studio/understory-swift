@@ -7,6 +7,8 @@ actor HostClient {
     private let connection: HostConnection
     private(set) var threads: [ThreadSummary] = []
     private(set) var projects: [Project] = []
+    /// New devices waiting to be let in.
+    private(set) var asking: [AskingDevice] = []
     private var events: [ThreadID: [ThreadEvent]] = [:]
     private var hasOverview = false
     private var problem: String?
@@ -76,6 +78,7 @@ actor HostClient {
             case .message(.overview(let threads, let projects)):
                 (self.threads, self.projects) = (threads, projects)
                 hasOverview = true
+            case .message(.asking(let devices)): asking = devices
             case .message(.events(let new)): for event in new { events[event.thread, default: []].append(event) }
             default: break
             }

@@ -106,7 +106,7 @@ public actor ThreadSupervisor: ThreadService {
         case .readSettings: return .settings(await settings.settings)
         case .saveSettings(let new): try await settings.save(new)
         case .readAgents: return .agents(await parts.reports())
-        case .readDevices, .revoke, .makePairingCode: return .failed("This computer does not pair with devices.")
+        case .readDevices, .revoke, .allow: return .failed("This computer does not connect to devices.")
         default: return try await read(request)
         }
         return .done

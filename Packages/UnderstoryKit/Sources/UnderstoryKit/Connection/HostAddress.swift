@@ -23,7 +23,7 @@ public struct HostAddress: Codable, Sendable, Equatable {
 
     public static func file(in folder: URL) -> URL { folder.appending(path: "host.json") }
 
-    /// Lets programs on this computer connect without pairing. It changes each time the host starts.
+    /// Lets programs on this computer connect without asking. It changes each time the host starts.
     public static func tokenFile(in folder: URL) -> URL { folder.appending(path: "local-token") }
 
     /// Nil when no host has run here, or it stopped.

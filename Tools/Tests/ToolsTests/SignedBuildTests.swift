@@ -56,7 +56,7 @@ struct SignedBuildTests {
         #expect(!FileManager.default.fileExists(atPath: path + "/Contents/Library/LaunchAgents"))
     }
 
-    /// Runs the host inside the signed Mac app, pairs each device with it and plays the thread there.
+    /// Runs the host inside the signed Mac app, connects each device to it and plays the thread there.
     private func checkAgainstTheMac() throws -> [CheckReport] {
         let program = Self.mac.appending(path: "Contents/Helpers/understory")
         let home = FileManager.default.temporaryDirectory.appending(path: "check-host-\(UUID())")
@@ -79,11 +79,26 @@ struct SignedBuildTests {
             }
             Thread.sleep(forTimeInterval: 0.1)
         }
-        struct Code: Decodable { let code: String }
+        struct Address: Decodable { let port: Int }
+        let port = try JSONDecoder().decode(Address.self, from: Data(contentsOf: home.appending(path: "host.json")))
+            .port
+        // Tailscale tells the host that both devices belong to the same person, so neither has to be allowed.
+        let tailscale = "/Applications/Tailscale.app/Contents/MacOS/Tailscale"
+        let address = try Shell.run([tailscale, "ip", "-4"])
         return try [DeviceInstall.iPhone, .iPad].map { device in
-            let said = try Shell.run([program.path(percentEncoded: false), "pair", "--json"], environment: place)
-            let code = try JSONDecoder().decode(Code.self, from: Data(said.utf8)).code
-            return try device.check(["--pair", code])
+            let allowing = Process()
+            allowing.executableURL = program
+            allowing.arguments = ["allow"]
+            allowing.environment = host.environment
+            let said = Pipe()
+            allowing.standardOutput = said
+            try allowing.run()
+            // It speaks once the host is open to other devices.
+            _ = said.fileHandleForReading.availableData
+            let report = try device.check(["--connect", "\(address):\(port)"])
+            allowing.waitUntilExit()
+            #expect(allowing.terminationStatus == 0, "\(device.name) was not let in")
+            return report
         }
     }
 }

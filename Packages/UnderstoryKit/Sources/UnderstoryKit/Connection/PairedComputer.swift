@@ -1,4 +1,4 @@
-// Remembers a computer this device is paired with: where it is, how to know it, and the token it gave.
+// Remembers a computer this device connects to: where it is, how to know it, and the token it gave.
 import Foundation
 
 public struct PairedComputer: Codable, Sendable, Equatable, Identifiable {
@@ -6,8 +6,11 @@ public struct PairedComputer: Codable, Sendable, Equatable, Identifiable {
     public var name: String
     public var addresses: [String]
     public var port: UInt16
-    public let certificateMark: Data
+    /// The first 16 bytes of its certificate's SHA-256. Empty until it first answers.
+    public var certificateMark: Data
     public var credential: Credential
+
+    public static let markLength = 16
 
     public init(
         id: UUID = UUID(), name: String, addresses: [String], port: UInt16, certificateMark: Data,
@@ -21,10 +24,13 @@ public struct PairedComputer: Codable, Sendable, Equatable, Identifiable {
         self.credential = credential
     }
 
-    public init(_ code: PairingCode, deviceName: String) {
+    /// Asks a computer this device has not used before. Its certificate is learned then, and nothing else is trusted after.
+    public init(asking host: FoundHost, deviceName: String) {
         self.init(
-            name: code.addresses.first ?? "Computer", addresses: code.addresses, port: code.port,
-            certificateMark: code.certificateMark,
-            credential: .pairing(secret: code.secret, deviceName: deviceName))
+            name: host.name, addresses: host.addresses, port: host.port, certificateMark: Data(),
+            credential: .asking(deviceName: deviceName))
     }
+
+    /// True only for the first conversation with a new computer.
+    public var isAsking: Bool { if case .asking = credential { true } else { false } }
 }

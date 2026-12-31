@@ -14,14 +14,14 @@ struct UnderstoryCommand {
         understory send <thread> "Message" [--now] [--wait]
         understory answer <thread> <answer> [--wait]
         understory stop <thread>
-        understory pair                            Show a code for your iPhone or iPad
+        understory allow [<name>]                  Let in the next iPhone or iPad that asks
         understory devices [--revoke <name>]
         understory doctor                          Check that everything is ready
         understory practice [--scene six-threads]  Try it with a pretend agent
         understory practice --check                Play one practice thread and report how it went
 
         A thread is named by the first letters of its ID. Add --json to threads, show, start, send, answer,
-        pair, devices and doctor for other programs. --here works in the project's own folder.
+        devices and doctor for other programs. --here works in the project's own folder.
         """
 
     static func main() async {
@@ -53,7 +53,7 @@ struct UnderstoryCommand {
         let commands: [String: @Sendable (CommandWords, HostClient) async throws -> Void] = [
             "threads": ThreadCommands.threads, "show": ThreadCommands.show, "start": ThreadCommands.start,
             "send": ThreadCommands.send, "answer": ThreadCommands.answer, "stop": ThreadCommands.stop,
-            "pair": DeviceCommands.pair, "devices": DeviceCommands.devices,
+            "allow": DeviceCommands.allow, "devices": DeviceCommands.devices,
         ]
         guard let action = commands[command] else {
             throw CommandProblem("There is no \(command) command. See: understory help")

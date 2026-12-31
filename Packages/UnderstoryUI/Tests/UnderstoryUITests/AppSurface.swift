@@ -7,7 +7,7 @@ import UnderstoryKit
 
 enum AppSurface: String, CaseIterable {
     case newThread = "new-thread"
-    case threads, thread, approval, question, stopped, changes, settings, pairing, devices, connect
+    case threads, thread, approval, question, stopped, changes, settings, asking, devices, connect
     case firstRun = "first-run"
     case undoTurn = "undo-turn"
     case deleteThread = "delete-thread"
@@ -25,7 +25,7 @@ enum AppSurface: String, CaseIterable {
     var size: CGSize {
         switch self {
         case .undoTurn, .deleteThread, .revokeDevice: CGSize(width: 480, height: 420)
-        case .pairing, .devices, .connect, .about, .addProject, .firstRun: CGSize(width: 480, height: 640)
+        case .asking, .devices, .connect, .about, .addProject, .firstRun: CGSize(width: 480, height: 640)
         case .threads: CGSize(width: 320, height: 800)
         default: CGSize(width: 1000, height: 800)
         }
@@ -59,8 +59,9 @@ enum AppSurface: String, CaseIterable {
         case .noAgent: EmptyState.noAgent(on: "Studio Mac").problems
         case .offline:
             [true, false].flatMap { OfflineState.content("Studio Mac", .offline, isThisComputer: $0).problems }
+                + OfflineState.content("Studio Mac", .waiting, isThisComputer: false).problems
         case .wrongVersion:
-            [Refusal.updateHost, .updateDevice, .notPaired, .wrongCode].flatMap {
+            [Refusal.updateHost, .updateDevice, .notPaired, .notAllowed].flatMap {
                 OfflineState.content("Studio Mac", .refused($0.message), isThisComputer: false).problems
             }
         case .thread: PoiseMenuContract(items: ThreadMenu.Action.allCases.map { .init(title: $0.rawValue) }).problems
@@ -80,7 +81,8 @@ enum AppSurface: String, CaseIterable {
                 ChangesPanel(thread: thread, ref: ref, computer: computer, drafts: model.drafts, onClose: {})
             }
         case .settings: SettingsPage(model: model)
-        case .pairing: PairDeviceSheet(computer: computer)
+        case .asking:
+            AskingDeviceNotice(device: AskingDevice(name: "Harbour iPhone", address: "192.0.2.7"), computer: computer)
         case .devices: PairedDeviceList(computer: computer)
         case .connect: ConnectComputerView(model: model)
         case .firstRun: PoiseFirstRunView(FirstRunContent.content, presentation: .firstLaunch, onDismiss: {})

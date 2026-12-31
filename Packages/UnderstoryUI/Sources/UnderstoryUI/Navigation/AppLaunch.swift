@@ -14,7 +14,9 @@ public enum AppLaunch {
         if LaunchCheck.isAsked(arguments) {
             return HostModel(computers: [], drafts: DraftStore(file: temporary("drafts.json")))
         }
-        return HostModel(computers: local.map { [$0] } ?? [], drafts: .standard, store: .standard, greets: true)
+        return HostModel(
+            computers: local.map { [$0] } ?? [], drafts: .standard, store: .standard,
+            finder: ComputerFinder(), greets: true)
     }
 
     /// The computer this app runs on. An iPhone or iPad runs no agents, so it has none.
@@ -47,7 +49,9 @@ public enum AppLaunch {
             return host
         }
         let line = PracticeCall(ends: scene == .offline)
-        return ComputerModel(PracticeLine.computer) { _ in try await line.open(host.value.supervisor) }
+        return ComputerModel(PracticeLine.computer) { _ in
+            try await line.open(host.value.supervisor, isAsked: scene == .pairing)
+        }
     }
 
     private nonisolated static func temporary(_ name: String) -> URL {
@@ -62,10 +66,10 @@ private actor PracticeCall {
 
     init(ends: Bool) { self.ends = ends }
 
-    func open(_ supervisor: ThreadSupervisor) throws -> PracticeLine {
+    func open(_ supervisor: ThreadSupervisor, isAsked: Bool) throws -> PracticeLine {
         guard !ends || !hasAnswered else { throw ConnectionError.closed }
         hasAnswered = true
-        let line = PracticeLine(supervisor)
+        let line = PracticeLine(supervisor, isAsked: isAsked)
         if ends {
             Task {
                 try await Task.sleep(for: .milliseconds(400))

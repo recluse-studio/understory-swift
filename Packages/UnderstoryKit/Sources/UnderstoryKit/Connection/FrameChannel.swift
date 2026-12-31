@@ -6,6 +6,8 @@ public protocol FrameChannel: Sendable {
     /// Nil once the other side has closed.
     func receive() async throws -> Data?
     func close() async
+    /// Marks the certificate the other side showed. Empty where there is none.
+    var certificateMark: Data { get }
 }
 
 public enum FrameLimit {

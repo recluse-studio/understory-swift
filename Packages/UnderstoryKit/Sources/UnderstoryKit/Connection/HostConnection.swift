@@ -4,6 +4,8 @@ import Foundation
 public actor HostConnection {
     public enum Status: Sendable, Equatable {
         case connecting
+        /// A person at the computer must allow this device.
+        case waiting
         case connected(HostIdentity)
         case offline
         /// Trying again would not help until a person acts.
@@ -12,7 +14,7 @@ public actor HostConnection {
 
     public enum Update: Sendable, Equatable {
         case status(Status)
-        /// The host accepted a pairing code. Save this in place of the code.
+        /// The host let this new device in. Save this, so it is known next time.
         case paired(PairedComputer)
         case message(HostMessage)
     }
@@ -94,7 +96,7 @@ public actor HostConnection {
                 announce.yield(.status(.refused(refusal.message)))
                 return await drop()
             } catch ConnectionError.wrongCertificate {
-                announce.yield(.status(.refused("A different computer answered at this address. Pair again.")))
+                announce.yield(.status(.refused("A different computer answered at this address. Connect it again.")))
                 return await drop()
             } catch {}
             if isWelcome { attempt = 0 }
@@ -120,11 +122,15 @@ public actor HostConnection {
     private func take(_ message: HostMessage) async throws {
         switch message {
         case .refused(let refusal): throw refusal
-        case .welcome(let identity, let token):
+        case .waiting: announce.yield(.status(.waiting))
+        case .welcome(let identity, let token, let addresses):
             isWelcome = true
             if let token {
+                // Learned once, from the line that was let in. Every later line must show the same certificate.
+                computer.certificateMark = channel?.certificateMark ?? Data()
                 computer.credential = .token(token)
                 computer.name = identity.name
+                computer.addresses = addresses + computer.addresses.filter { !addresses.contains($0) }
                 announce.yield(.paired(computer))
             }
             announce.yield(.status(.connected(identity)))

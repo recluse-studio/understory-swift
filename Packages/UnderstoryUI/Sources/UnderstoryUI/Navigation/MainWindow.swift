@@ -29,6 +29,11 @@ public struct MainWindow: View {
             .navigationSplitViewColumnWidth(min: 260, ideal: 320, max: 420)
         } detail: {
             VStack(spacing: 0) {
+                if let computer = model.computers.first(where: { !$0.asking.isEmpty }),
+                    let device = computer.asking.first
+                {
+                    AskingDeviceNotice(device: device, computer: computer)
+                }
                 if let problem = model.problem {
                     PoiseNotice(problem, undoTitle: nil, onDismiss: model.dismissProblem)
                         .padding(PoiseSpacing.gutter)

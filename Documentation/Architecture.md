@@ -58,11 +58,22 @@ command ─┘                              └── ~/.understory
 
 Outside packages allowed: `swift-nio`, `swift-nio-ssl`, `swift-crypto`, `swift-certificates`. All are Apple's, and only UnderstoryHost uses them.
 
+## How a device connects
+
+There are no codes. Drew asked for one press (30 December 2026).
+
+1. The host announces its name, address and port with Bonjour. On Linux, Avahi does it where it is installed; otherwise a person types the address once.
+2. The device lists what it finds. A person presses Connect.
+3. A device signed in to the same Tailscale account is let in at once. The host asks Tailscale who owns the address, and only believes it when both ends are Tailscale addresses. Any other device waits until a person presses Allow on the computer, or runs `understory allow`.
+4. The device gets its own token and remembers the host's certificate. Later lines must show the same one.
+
+**What this does not protect against:** the first connection trusts whichever computer answers. Someone already on the same network could pose as the Mac at that moment. Connecting through Tailscale avoids this.
+
 ## Mac App Store: a known conflict
 
 Apple requires Mac App Store apps to be [sandboxed, self-contained and working without another app](https://developer.apple.com/app-store/review/guidelines/) (2.4.5 and 4.2.3). A sandboxed app cannot run the user's own `claude` or `codex` with their files and sign-ins. So the sources produce two Mac editions:
 
 - **Download edition:** the app and the host. This is the full product.
-- **App Store edition:** the app without the host, like the phone. It pairs with a host and carries the practice thread, so it does something useful alone.
+- **App Store edition:** the app without the host, like the phone. It connects to a host and carries the practice thread, so it does something useful alone.
 
 The practice thread is our answer to 4.2.3. Apple has not reviewed it, so approval is unproven.

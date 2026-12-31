@@ -20,7 +20,7 @@ Stage 12. One pass, in this order, on the signed builds from stage 11. **Look, r
 | Content | `understory practice --scene <name>`, temporary home, clock held at 09:41 |
 | Mac window | 1280 × 800 points, unless the row says otherwise |
 | Mac capture | `screencapture -x -o -l <window id>` on the signed app |
-| iPhone and iPad | Drew's own devices through Glassport, app installed from stage 11, paired with the practice host |
+| iPhone and iPad | Drew's own devices through Glassport, app installed from stage 11, connected to the practice host |
 | Linux | Terminal text saved as `.txt`, 100 columns |
 | System | Default text size, no accessibility settings, unless the row says otherwise. Restore afterwards |
 | Files | `Documentation/VisualRecord/<shot>.png` |
@@ -61,8 +61,8 @@ For Linux text, answer Q1, Q2, Q4, Q5 and Q7. Write `N/A` for the rest.
 | M13 | changes | Choose Undo Turn | Does it name the files and say what happens? |
 | M14 | long-thread | Scroll to the middle | Is the reading column comfortable, with code and tables whole? |
 | M15 | six-threads | Open the agent picker | Are agent, model, effort and permission all here, one level deep? |
-| M16 | six-threads | Open Settings | Are there nine controls in three sections, with Reset? |
-| M17 | pairing | Settings, Pair a Device | Is the code large, with its expiry and a way to cancel? |
+| M16 | six-threads | Open Settings | Are there eight controls in three sections, with Reset? |
+| M17 | pairing | Launch | Does it name the device asking, say what allowing means, and offer Allow and Decline? |
 | M18 | six-threads | Window at 760 × 560, largest text | Is every control still reachable? |
 
 ### iPad: 8
@@ -82,8 +82,8 @@ For Linux text, answer Q1, Q2, Q4, Q5 and Q7. Write `N/A` for the rest.
 
 | Shot | Scene | Reach it by | Its own question |
 |---|---|---|---|
-| P01 | empty | First launch | Are the choices only Pair a Computer and Practice? |
-| P02 | pairing | Open the scanner | Is it clear where to find the code, with typing it as the other way? |
+| P01 | empty | First launch | Are the choices only Connect a Computer and Practice? |
+| P02 | empty | Choose Connect a Computer | Is the computer listed with one Connect button, with typing its address as the other way? |
 | P03 | six-threads | Launch | Can the waiting thread be found in one glance? |
 | P04 | waiting-approval | Open the thread | Are the command and both answers visible without scrolling? |
 | P05 | waiting-question | Open the thread | Are all choices visible or plainly scrollable? |
@@ -99,7 +99,7 @@ For Linux text, answer Q1, Q2, Q4, Q5 and Q7. Write `N/A` for the rest.
 |---|---|---|---|
 | L01 | six-threads | `understory threads` | Is the waiting thread first and marked with a word? |
 | L02 | waiting-approval | `understory show <thread>` | Is the exact command to answer it printed? |
-| L03 | pairing | `understory pair` | Does the code scan and fit in 100 columns? |
+| L03 | empty | `understory allow` | Does it say what to press on the device and which address to type? |
 | L04 | empty | `understory doctor` | Does each line say what is right, or what to do? |
 
 ## The record

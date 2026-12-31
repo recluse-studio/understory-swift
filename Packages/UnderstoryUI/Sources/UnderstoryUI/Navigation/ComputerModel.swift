@@ -17,6 +17,10 @@ public final class ComputerModel: Identifiable {
     public private(set) var states: [ThreadID: ThreadState] = [:]
     public private(set) var agents: [AgentReport] = []
     public private(set) var settings = HostSettings()
+    /// New devices waiting to be let in, on the computer itself.
+    public private(set) var asking: [AskingDevice] = []
+    /// The host's own ID, once it has answered.
+    private(set) var hostID: String?
     /// What went wrong with the last request, until it is dismissed.
     public var problem: String?
 
@@ -24,6 +28,7 @@ public final class ComputerModel: Identifiable {
     @ObservationIgnored private var listening: Task<Void, Never>?
     @ObservationIgnored private var viewers: [ThreadID: Int] = [:]
     @ObservationIgnored var onPaired: (PairedComputer) -> Void = { _ in }
+    @ObservationIgnored var onAsking: (AskingDevice) -> Void = { _ in }
     @ObservationIgnored var onSummary: (ThreadSummary) -> Void = { _ in }
     @ObservationIgnored var onOverview: ([ThreadSummary]) -> Void = { _ in }
 
@@ -109,7 +114,8 @@ public final class ComputerModel: Identifiable {
         switch update {
         case .status(let status):
             self.status = status
-            guard case .connected(let identity) = status else { return }
+            guard case .connected(let identity) = status else { return asking = [] }
+            hostID = identity.id.uuidString
             name = identity.name
             Task {
                 if case .settings(let settings)? = await ask(.readSettings) { self.settings = settings }
@@ -139,7 +145,10 @@ public final class ComputerModel: Identifiable {
             for event in events {
                 if states[event.thread]?.apply(event) == nil { states[event.thread] = ThreadState(event) }
             }
-        case .welcome, .refused, .reply: break
+        case .asking(let devices):
+            for device in devices where !asking.contains(device) { onAsking(device) }
+            asking = devices
+        case .welcome, .waiting, .refused, .reply: break
         }
     }
 }

@@ -67,11 +67,13 @@ public struct HostDoctor: Sendable {
 
     private var network: Finding {
         let addresses = NetworkAddresses.current
-        guard !addresses.isEmpty else { return Finding(isRight: false, text: "No network. Join one to pair a device.") }
+        guard !addresses.isEmpty else {
+            return Finding(isRight: false, text: "No network. Join one to connect a device.")
+        }
         return addresses.contains(where: NetworkAddresses.isTailscale)
-            ? Finding(isRight: true, text: "Tailscale is on, so paired devices can connect from anywhere.")
+            ? Finding(isRight: true, text: "Tailscale is on, so your devices can connect from anywhere.")
             : Finding(
                 isRight: true,
-                text: "Paired devices can connect on this network. Turn on Tailscale to connect from elsewhere.")
+                text: "Devices can connect on this network. Turn on Tailscale to connect from elsewhere.")
     }
 }

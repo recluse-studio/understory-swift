@@ -7,7 +7,8 @@ import UnderstoryKit
 public final class HostModel {
     public private(set) var computers: [ComputerModel] = []
     public let drafts: DraftStore
-    /// Computers connected with a code, whether or not they answer now.
+    let finder: ComputerFinder
+    /// Computers this device was let in to, or is asking, whether or not they answer now.
     private(set) var pairedComputers: [PairedComputer] = []
     /// A thread chosen outside any window, such as from a notice. A window takes it and clears it.
     public var opening: ThreadRef?
@@ -22,7 +23,14 @@ public final class HostModel {
     /// Tells the person, outside the app, that a thread needs them.
     @ObservationIgnored public var onNotice: (AttentionNotice, UUID) -> Void = { _, _ in }
 
-    init(computers: [ComputerModel], drafts: DraftStore, store: ComputerStore = .memory, greets: Bool = false) {
+    /// Tells the person, outside the app, that a new device wants to use a computer.
+    @ObservationIgnored public var onAsking: (AskingDevice, String) -> Void = { _, _ in }
+
+    init(
+        computers: [ComputerModel], drafts: DraftStore, store: ComputerStore = .memory,
+        finder: ComputerFinder = .practice, greets: Bool = false
+    ) {
+        self.finder = finder
         self.greets = greets
         self.drafts = drafts
         self.store = store
@@ -48,12 +56,12 @@ public final class HostModel {
 
     // MARK: Computers
 
-    func connect(_ code: PairingCode) {
-        let paired = PairedComputer(code, deviceName: ThisDevice.name)
-        // Pairing the same computer again replaces it, so it is never listed twice.
-        for old in pairedComputers where old.certificateMark == paired.certificateMark { remove(old.id) }
-        pairedComputers.append(paired)
-        add(ComputerModel(paired))
+    func connect(_ host: FoundHost) {
+        let new = PairedComputer(asking: host, deviceName: ThisDevice.name)
+        // An earlier try that was never let in gives way to this one.
+        for old in pairedComputers where old.isAsking && old.addresses == new.addresses { remove(old.id) }
+        pairedComputers.append(new)
+        add(ComputerModel(new))
     }
 
     func forget(_ computer: PairedComputer) {
@@ -75,6 +83,7 @@ public final class HostModel {
 
     private func add(_ computer: ComputerModel) {
         computer.onPaired = { [weak self] in self?.keep($0) }
+        computer.onAsking = { [weak self, weak computer] in self?.onAsking($0, computer?.name ?? "this computer") }
         computer.onOverview = { [weak self, id = computer.id] in self?.books[id, default: NoticeBook()].learn($0) }
         computer.onSummary = { [weak self, id = computer.id] summary in
             guard let self else { return }
@@ -90,15 +99,18 @@ public final class HostModel {
         pairedComputers.removeAll { $0.id == id }
     }
 
-    /// Replaces a used code with the token the computer gave for it.
+    /// Saves a computer that let this device in. Connecting to it again replaces it, so it is never listed twice.
     private func keep(_ computer: PairedComputer) {
+        for old in pairedComputers where old.id != computer.id && old.certificateMark == computer.certificateMark {
+            remove(old.id)
+        }
         guard let index = pairedComputers.firstIndex(where: { $0.id == computer.id }) else { return }
         pairedComputers[index] = computer
         save()
     }
 
     private func save() {
-        let known = pairedComputers.filter { if case .token = $0.credential { true } else { false } }
+        let known = pairedComputers.filter { !$0.isAsking }
         do { try store.write(known) } catch {
             storeProblem = "This connection could not be saved: \(error.localizedDescription)"
         }

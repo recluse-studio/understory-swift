@@ -1,4 +1,4 @@
-// Proves that a paired device gets a thread's events once and in order, and that nobody else gets any.
+// Proves that a device let in gets a thread's events once and in order, and that nobody else gets any.
 import Foundation
 import Testing
 import UnderstoryKit
@@ -16,18 +16,19 @@ struct PairedConnectionTests {
         let thread = try await service.begin()
         let server = ThreadServer(service: service)
         let identity = HostIdentity(id: UUID(), name: "Test host")
-        let access = try await server.start(identity: identity, home: home, addresses: ["127.0.0.1"])
+        let access = try await server.start(identity: identity, home: home, addresses: { ["127.0.0.1"] })
         try await server.listen(port: 0, toOtherDevices: false)
 
-        // A device pairs with the code and follows the thread from its start.
-        guard case .pairingCode(let text, _) = await access.makePairingCode() else {
-            Issue.record("No pairing code")
-            return
-        }
-        let code = try #require(PairingCode(text: text.lowercased()))
-        let phone = Listener(PairedComputer(code, deviceName: "Phone"), line)
+        // A new device asks, sees nothing while it waits, and follows the thread once it is allowed.
+        let host = FoundHost(id: "host", name: "Test", addresses: ["127.0.0.1"], port: UInt16(await server.port))
+        let phone = Listener(PairedComputer(asking: host, deviceName: "Phone"), line)
         await phone.connection.follow(thread, after: 0)
         await phone.connection.start()
+        try await phone.wait { $0.isWaiting }
+        #expect(await phone.sequences.isEmpty)
+        #expect(await phone.threads.isEmpty)
+        #expect(await access.perform(.allow(UUID(), true), for: .device(UUID())) != .done)
+        try await Self.answer(access, "Phone", true)
         for number in 1...20 { try await service.say("a\(number) ", in: thread) }
         try await phone.wait { $0.sequences.count == 21 }
 
@@ -44,20 +45,28 @@ struct PairedConnectionTests {
         let seen = await phone.sequences + (await returned.sequences)
         #expect(seen == Array(1...61))
 
-        // The used code and a wrong certificate get nothing.
-        let thief = Listener(PairedComputer(code, deviceName: "Thief"), line)
+        // A declined device and a wrong certificate get nothing.
+        let thief = Listener(PairedComputer(asking: host, deviceName: "Thief"), line)
         var elsewhere = PairedComputer(
-            name: "Fake", addresses: ["127.0.0.1"], port: code.port, certificateMark: Data(repeating: 7, count: 16),
+            name: "Fake", addresses: ["127.0.0.1"], port: host.port, certificateMark: Data(repeating: 7, count: 16),
             credential: paired.credential)
         elsewhere.name = "Fake"
         let fooled = Listener(elsewhere, line)
         for stranger in [thief, fooled] {
             await stranger.connection.follow(thread, after: 0)
             await stranger.connection.start()
+            if stranger === thief { try await Self.answer(access, "Thief", false) }
             try await stranger.wait { $0.refusal != nil }
             #expect(await stranger.sequences.isEmpty)
             #expect(await stranger.threads.isEmpty)
         }
+
+        // One that leaves while waiting is no longer asked about.
+        let passer = Listener(PairedComputer(asking: host, deviceName: "Passer"), line)
+        await passer.connection.start()
+        try await passer.wait { $0.isWaiting }
+        await passer.connection.stop()
+        for await asking in await access.waiting.changes() where asking.isEmpty { break }
 
         // Removing the device cuts it off at once and for good.
         let device = try #require(await access.devices.devices.first)
@@ -73,6 +82,34 @@ struct PairedConnectionTests {
             #expect(facts[.posixPermissions] as? Int == 0o600, "\(file) can be read by others")
         }
         await server.stop()
+    }
+
+    /// A device of the person's own, known through Tailscale, is let in without a question.
+    @Test(.timeLimit(.minutes(1))) func ownDeviceConnectsAtOnce() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "own-\(UUID())")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let home = HostHome(folder: folder)
+        try home.prepare()
+        let server = ThreadServer(service: try LoggedThreads(folder: home.threads))
+        _ = try await server.start(
+            identity: HostIdentity(id: UUID(), name: "Test host"), home: home, addresses: { ["127.0.0.1"] },
+            isMine: { device, _ in device == "127.0.0.1" })
+        try await server.listen(port: 0, toOtherDevices: false)
+        let host = FoundHost(id: "host", name: "Test", addresses: ["127.0.0.1"], port: UInt16(await server.port))
+        let phone = Listener(PairedComputer(asking: host, deviceName: "Phone"), .command)
+        await phone.connection.start()
+        try await phone.wait { $0.paired != nil }
+        #expect(await !phone.isWaiting)
+        await phone.connection.stop()
+        await server.stop()
+    }
+
+    private static func answer(_ access: HostAccess, _ name: String, _ isAllowed: Bool) async throws {
+        for await asking in await access.waiting.changes() {
+            guard let device = asking.first(where: { $0.name == name }) else { continue }
+            #expect(await access.perform(.allow(device.id, isAllowed), for: .thisComputer) == .done)
+            return
+        }
     }
 }
 
@@ -99,6 +136,7 @@ private actor Listener {
     private(set) var sequences: [Int] = []
     private(set) var threads: [ThreadSummary] = []
     private(set) var refusal: String?
+    private(set) var isWaiting = false
     private(set) var paired: PairedComputer?
     private var watcher: Task<Void, Never>?
 
@@ -113,6 +151,7 @@ private actor Listener {
             case .message(.events(let events)): sequences += events.map(\.sequence)
             case .message(.overview(let threads, _)): self.threads = threads
             case .status(.refused(let reason)): refusal = reason
+            case .status(.waiting): isWaiting = true
             case .paired(let computer): paired = computer
             default: break
             }

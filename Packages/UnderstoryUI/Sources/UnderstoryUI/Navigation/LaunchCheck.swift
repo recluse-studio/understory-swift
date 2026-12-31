@@ -7,7 +7,7 @@ public enum LaunchCheck {
         arguments.contains("--practice-check") || arguments.contains("--remove-host")
     }
 
-    /// `--practice-check` plays it inside the app. With `--pair <code>` it plays on the computer that made the code.
+    /// `--practice-check` plays it inside the app. With `--connect <address>` it plays on that computer.
     /// `--remove-host` takes the Mac app's background host away, for a clean uninstall.
     public static func run(_ arguments: [String] = CommandLine.arguments) async {
         guard isAsked(arguments) else { return }
@@ -24,8 +24,8 @@ public enum LaunchCheck {
             arguments.firstIndex(of: name).flatMap { arguments.dropFirst($0 + 1).first }
         }
         var report: PracticeReport
-        if let code = option("--pair").flatMap(PairingCode.init(text:)) {
-            let computer = PairedComputer(code, deviceName: ThisDevice.name)
+        if let host = option("--connect").flatMap(FoundHost.init(typed:)) {
+            let computer = PairedComputer(asking: host, deviceName: ThisDevice.name)
             report = await PracticeCheck.run(over: HostConnection(computer, open: NetworkChannel.open))
         } else {
             report = await inside()

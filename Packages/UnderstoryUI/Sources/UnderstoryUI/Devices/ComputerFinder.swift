@@ -1,0 +1,54 @@
+// Looks on the local network for computers that run Understory, for as long as a list of them is on screen.
+import Foundation
+import Network
+import Observation
+import UnderstoryKit
+
+@Observable
+final class ComputerFinder {
+    private(set) var found: [FoundHost]
+    /// Set when the system does not let this app look.
+    private(set) var isBlocked = false
+    @ObservationIgnored private let looks: Bool
+    @ObservationIgnored private var browser: NWBrowser?
+
+    /// Looks on the real network.
+    init() {
+        found = []
+        looks = true
+    }
+
+    /// Shows these and looks nowhere, for practice and tests.
+    init(showing found: [FoundHost]) {
+        self.found = found
+        looks = false
+    }
+
+    static var practice: ComputerFinder {
+        ComputerFinder(showing: [FoundHost(id: "harbour", name: "Harbour Mac", addresses: ["192.0.2.7"], port: 1)])
+    }
+
+    /// Runs until the view that asked goes away.
+    func look() async {
+        guard looks else { return }
+        let browser = NWBrowser(for: .bonjourWithTXTRecord(type: FoundHost.kind, domain: nil), using: .tcp)
+        self.browser = browser
+        browser.browseResultsChangedHandler = { [weak self] results, _ in
+            let found = results.compactMap(Self.host)
+            MainActor.assumeIsolated { self?.found = found.sorted { $0.name < $1.name } }
+        }
+        browser.stateUpdateHandler = { [weak self] state in
+            let isWaiting = if case .waiting = state { true } else { false }
+            MainActor.assumeIsolated { self?.isBlocked = isWaiting }
+        }
+        browser.start(queue: .main)
+        while !Task.isCancelled { try? await Task.sleep(for: .seconds(60)) }
+        browser.cancel()
+    }
+
+    private nonisolated static func host(_ result: NWBrowser.Result) -> FoundHost? {
+        guard case .service(let name, _, _, _) = result.endpoint, case .bonjour(let record) = result.metadata
+        else { return nil }
+        return FoundHost(name: name, facts: record.dictionary)
+    }
+}

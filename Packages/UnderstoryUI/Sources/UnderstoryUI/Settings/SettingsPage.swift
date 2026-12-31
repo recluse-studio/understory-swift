@@ -1,4 +1,4 @@
-// Shows the nine settings, and names the computer they change.
+// Shows the eight settings, and names the computer they change.
 import PoiseKit
 import SwiftUI
 import UnderstoryKit
@@ -11,7 +11,7 @@ public struct SettingsPage: View {
     @AppStorage(NeedsYouNotice.settingKey) private var notifies = true
 
     private enum Sheet: String, Identifiable {
-        case pair, devices, about, connect
+        case devices, about, connect
         var id: String { rawValue }
     }
 
@@ -34,7 +34,6 @@ public struct SettingsPage: View {
         .preferredColorScheme(.dark)
         .sheet(item: $sheet) { sheet in
             switch sheet {
-            case .pair: if let computer { PairDeviceSheet(computer: computer) }
             case .devices: if let computer { PairedDeviceList(computer: computer) }
             case .about: AboutView()
             case .connect: ConnectComputerView(model: model)
@@ -89,9 +88,7 @@ public struct SettingsPage: View {
             PoiseToggleRow(
                 SettingsContent.Devices.allow, hint: SettingsContent.Devices.allowHint,
                 isOn: setting(\.allowsOtherDevices, computer))
-            PoiseActionRow(SettingsContent.Devices.pair, buttonTitle: "Show Code") { sheet = .pair }
-                .disabled(!computer.settings.allowsOtherDevices)
-            PoiseActionRow(SettingsContent.Devices.paired, buttonTitle: "Show Devices") { sheet = .devices }
+            PoiseActionRow(SettingsContent.Devices.connected, buttonTitle: "Show Devices") { sheet = .devices }
         }
     }
 

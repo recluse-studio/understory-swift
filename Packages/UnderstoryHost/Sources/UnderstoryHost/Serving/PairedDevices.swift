@@ -11,7 +11,7 @@ public actor PairedDevices {
 
     private let file: URL
     private var entries: [Entry]
-    /// Lets the Mac app and the command on this computer connect without pairing.
+    /// Lets the Mac app and the command on this computer connect without asking.
     private let localToken: String
 
     public init(folder: URL) throws {

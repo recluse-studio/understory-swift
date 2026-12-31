@@ -13,7 +13,8 @@ public enum DeviceMessage: Codable, Sendable, Equatable {
 }
 
 public enum Credential: Codable, Sendable, Equatable {
-    case pairing(secret: Data, deviceName: String)
+    /// A new device, which waits to be let in.
+    case asking(deviceName: String)
     case token(String)
 }
 
@@ -46,7 +47,8 @@ public enum HostRequest: Codable, Sendable, Equatable {
     case saveSettings(HostSettings)
     case readDevices
     case revoke(device: UUID)
-    case makePairingCode
+    /// Lets in a device that is waiting, or declines it. Only this computer may.
+    case allow(UUID, Bool)
 }
 
 /// What a person chose before sending a thread's first message.

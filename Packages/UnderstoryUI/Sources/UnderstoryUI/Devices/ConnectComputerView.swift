@@ -1,30 +1,38 @@
-// Connects this device to a computer with the code that computer shows.
+// Lists the computers on this network that run Understory, each with one button that connects it.
 import PoiseKit
 import SwiftUI
 import UnderstoryKit
 
 struct ConnectComputerView: View {
     let model: HostModel
-    @State private var text = ""
+    @State private var address = ""
     @Environment(\.dismiss) private var dismiss
 
-    private var code: PairingCode? { PairingCode(text: text) }
+    private var finder: ComputerFinder { model.finder }
+    private var typed: FoundHost? { FoundHost(typed: address) }
+    /// Computers this app already uses are not offered again.
+    private var found: [FoundHost] {
+        finder.found.filter { host in !model.computers.contains { $0.hostID == host.id } }
+    }
 
     var body: some View {
         SheetFrame(title: "Connect a computer", doneTitle: "Close", onDone: { dismiss() }) {
-            Text(
-                "On that computer, open Understory's settings and choose Pair a device. On Linux, run understory pair."
-            )
-            .font(PoiseTypography.reading).foregroundStyle(Color.poiseInk)
-            .fixedSize(horizontal: false, vertical: true)
-            #if os(iOS)
-                PairingScanner { text = $0 }
-            #endif
-            PoiseField("Pairing code", text: $text)
-            if !text.isEmpty, code == nil {
-                Text("That code is not complete yet.").font(PoiseTypography.label).foregroundStyle(Color.poiseMid)
+            if found.isEmpty {
+                Text(
+                    finder.isBlocked
+                        ? "This \(ThisDevice.name) does not let Understory look on the network. Allow Local Network for it in Settings, or type an address below."
+                        : "Looking for computers on this network. Open Understory on your Mac, or run understory allow on Linux."
+                )
+                .font(PoiseTypography.reading).foregroundStyle(Color.poiseInk)
+                .fixedSize(horizontal: false, vertical: true)
             }
-            Button("Connect", action: connect).buttonStyle(.understory(.primary)).disabled(code == nil)
+            ForEach(found) { host in
+                PoiseActionRow(host.name, buttonTitle: "Connect") { connect(host) }
+            }
+            PoiseSectionHeader("Not listed")
+            PoiseField("Its address", text: $address)
+            Button("Connect to Address") { if let typed { connect(typed) } }
+                .buttonStyle(.understory()).disabled(typed == nil)
             if !model.pairedComputers.isEmpty {
                 PoiseSectionHeader("Connected before")
                 ForEach(model.pairedComputers) { computer in
@@ -35,11 +43,11 @@ struct ConnectComputerView: View {
                 }
             }
         }
+        .task { await finder.look() }
     }
 
-    private func connect() {
-        guard let code else { return }
-        model.connect(code)
+    private func connect(_ host: FoundHost) {
+        model.connect(host)
         dismiss()
     }
 }

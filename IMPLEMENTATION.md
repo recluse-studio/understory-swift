@@ -10,7 +10,7 @@ Written 30 December 2026 against Understory `96ee2647067`. Scope comes from [Den
 |---|---|---|---|
 | 1 | Foundation | The packages exist and the code standard enforces itself | Done, 30 December 2026. All five packages build; 0 breaks; seven kinds of bad file rejected |
 | 2 | Foundation | A thread survives a crash | Done, 30 December 2026. 499 of 499 whole events replay; the torn one is set aside |
-| 3 | Foundation | A paired device follows a thread; a stranger cannot | Done, 30 December 2026. 61 of 61 events once and in order over both lines; used code, wrong certificate and removed device refused |
+| 3 | Foundation | A paired device follows a thread; a stranger cannot | Done, 30 December 2026. 61 of 61 events once and in order over both lines; declined device, wrong certificate and removed device refused |
 | 4 | Agents | Claude Code runs a turn | Done, 30 December 2026. The recorded turn matches event for event; answers reach the program; stopping ends its helpers too |
 | 5 | Agents | Codex, Antigravity and OpenCode run the same turn | Done, 30 December 2026. Four agents tell one story; Codex declares it cannot wait on questions; real programs accepted every message |
 | 6 | Work | Each thread has its own folder, its changes and Undo | Done, 30 December 2026. Every byte restored; project files, index and branches unchanged; undo refuses when a file changed later |
@@ -83,7 +83,7 @@ Files: `UnderstoryKit/Threads/{ThreadID,ThreadEvent,ThreadState,ThreadStatus,Thr
 ## Stage 3. A paired device follows a thread; a stranger cannot
 
 **Test:** `PairedConnectionTests.onlyAPairedDeviceFollowsAThread`
-Starts a real host on a free loopback port. A device pairs with a one-time code, follows a thread, drops, reconnects and gets only what it missed. Then a reused code, a wrong certificate and a revoked device each try.
+Starts a real host on a free loopback port. A new device asks, waits, is allowed, follows a thread, drops, reconnects and gets only what it missed. Then a declined device, a wrong certificate and a revoked device each try.
 **Fails at first because** there is no host or client.
 **Passes when** the paired device holds every event once, in order, and the other three are refused before seeing any thread.
 
@@ -91,13 +91,13 @@ Subtasks
 
 1. Define `HostMessage` and `DeviceMessage`, with a protocol version. A mismatch says which side to update.
 2. Serve length-prefixed JSON messages over TLS with swift-nio. No web browser connects, so there is no HTTP or WebSocket layer. Make the host's certificate on first start and keep its key readable by the owner only.
-3. Make `PairingCode`: address list, certificate fingerprint and a single-use secret that expires in ten minutes. Include the Tailscale address when the machine has one. Compare secrets in constant time and limit tries.
+3. Announce the host on the network. Let in the owner's own Tailscale devices at once, and hold every other new device until a person allows it. Changed 30 December 2026: this replaced pairing codes.
 4. Give each paired device its own token. Store only its hash on the host, and the token in the iPhone or iPad's data-protection keychain. A Mac app downloaded from the web has none, so it keeps a file only its owner can read.
 5. Write `HostConnection` with Network.framework: pin the certificate, reconnect with backoff, resume from the last sequence. Write the NIO client that the command uses.
 6. Listen on loopback only, until Allow other devices is on. The Mac app uses a local token file that only its owner can read.
 7. Limit a file to 20 MB and any message to 28 MB. Serve a file only if its resolved path is inside that thread's folder.
 
-Files: `UnderstoryKit/Connection/{HostMessage,DeviceMessage,ThreadService,PairingCode,HostConnection,NetworkChannel,PairedComputer,EventBacklog}.swift`, `UnderstoryHost/Serving/{ThreadServer,DeviceSession,FrameCodec,HostCertificate,PairedDevices,PairingDesk,CommandChannel}.swift`
+Files: `UnderstoryKit/Connection/{HostMessage,DeviceMessage,ThreadService,FoundHost,HostConnection,NetworkChannel,PairedComputer,EventBacklog}.swift`, `UnderstoryHost/Serving/{ThreadServer,DeviceSession,FrameCodec,HostCertificate,PairedDevices,WaitingDevices,TailscaleOwner,HostAnnouncement,CommandChannel}.swift`
 
 ---
 
@@ -192,7 +192,7 @@ Runs the built `understory` program: serve, start a thread, wait for its request
 
 Subtasks
 
-1. Write the commands: `serve`, `threads`, `show`, `start`, `send`, `answer`, `pair`, `devices`, `install`, `uninstall`, `doctor`, `practice`. Add `--json` to the reading ones, so outside agents can use them.
+1. Write the commands: `serve`, `threads`, `show`, `start`, `send`, `answer`, `allow`, `devices`, `install`, `uninstall`, `doctor`, `practice`. Add `--json` to the reading ones, so outside agents can use them.
 2. Hold a lock file so one home has one host.
 3. `install` registers a background item: a launchd agent on Mac, a systemd user service on Linux. `uninstall` removes it and nothing else.
 4. Keep the computer awake only while a turn runs, if the setting is on: a power assertion on Mac, `systemd-inhibit` on Linux.
@@ -238,13 +238,13 @@ Subtasks
 1. Write the Changes panel: files, then lines, with plus and minus signs as well as tone. Add a whitespace switch, Quote, Open in Editor, and Undo Turn naming the files it affects.
 2. Open any file from a reply or Changes in Quick Look, with images stepping from one to the next. A remote file is fetched first.
 3. Write the one settings page: the nine controls in [Density](Documentation/Density.md), Reset to Defaults and How It Works. Name the computer it changes.
-4. Write pairing: a large code with its expiry, the devices already paired, and Revoke, which cuts the device off at once.
-5. Write first run with `PoiseFirstRun`: set up this Mac, pair a computer, or practise. Skippable from the first frame. A missing agent shows one command to copy.
+4. Write connecting: computers found on the network with one Connect button, the question on the Mac, the devices already connected, and Revoke, which cuts the device off at once.
+5. Write first run with `PoiseFirstRun`: set up this Mac, connect a computer, or practise. Skippable from the first frame. A missing agent shows one command to copy.
 6. Write the empty, offline, stopped and wrong-version states. Each names the thing and the next step.
 7. Send one notice when a thread needs a person. Selecting it opens that thread. Ask for permission the first time a thread waits.
 8. Add the open-source notices to the About window.
 
-Files: `UnderstoryUI/Changes/{ChangesPanel,ChangedFileView,UndoTurnConfirmation,FilePreview,FileLink}.swift`, `UnderstoryUI/Devices/{PairDeviceSheet,PairedDeviceList,ConnectComputerView,ComputerKeychain,SheetFrame}.swift`, `UnderstoryUI/Settings/{SettingsPage,SettingsContent,FirstRunContent,AboutView}.swift`, `UnderstoryUI/Navigation/{EmptyState,OfflineState,NeedsYouNotice,SidebarFooter,ActionMenu}.swift`, `UnderstoryKit/Connection/HostAddress.swift`, `UnderstoryKit/Practice/PracticePairing.swift`
+Files: `UnderstoryUI/Changes/{ChangesPanel,ChangedFileView,UndoTurnConfirmation,FilePreview,FileLink}.swift`, `UnderstoryUI/Devices/{AskingDeviceNotice,ComputerFinder,PairedDeviceList,ConnectComputerView,ComputerKeychain,SheetFrame}.swift`, `UnderstoryUI/Settings/{SettingsPage,SettingsContent,FirstRunContent,AboutView}.swift`, `UnderstoryUI/Navigation/{EmptyState,OfflineState,NeedsYouNotice,SidebarFooter,ActionMenu}.swift`, `UnderstoryKit/Connection/HostAddress.swift`, `UnderstoryKit/Practice/PracticePairing.swift`
 
 ## Stage 11. Signed builds run on Mac, iPhone, iPad and Linux
 
@@ -255,7 +255,7 @@ Checks each signature, launches each build with `--practice-check`, and reads ba
 
 Subtasks
 
-1. Fit the views to iPhone and iPad: one column when narrow, two when wide, 60-point touch targets, and the message box above the keyboard. Add the code scanner, with typing the code as the other way.
+1. Fit the views to iPhone and iPad: one column when narrow, two when wide, 60-point touch targets, and the message box above the keyboard.
 2. Reconnect when the phone app returns to the front. Say plainly that phone notices arrive only while it is connected.
 3. Write `SignedBuild` in Swift: refuse unless the commit is pushed, clone it fresh, and call command line `xcodebuild` with the Apple Development identity and settings already used by `recluse-the-hut/scripts/signed.sh`.
 4. Put the `understory` program and its background item inside the Mac app. Turn on the hardened runtime.
@@ -264,7 +264,7 @@ Subtasks
 7. Sign the download edition with Developer ID and notarize it through `recluse-members/packaging`. Put the Mac and Linux files in `Release/`. Do not publish them.
 8. Install on Drew's iPhone and iPad with `devicectl`. If a keychain prompt appears, cancel it, record what asked, and mark the stage Incomplete.
 
-Files: `Tools/Sources/SignedBuild/{SignedBuild,Shell,PushedCommit,AppleBuild,LinuxBuild,DeviceInstall,CheckReport}.swift`, `UnderstoryUI/Devices/{PairingScanner,BundledHost,ComputerStore}.swift`, `UnderstoryUI/Navigation/LaunchCheck.swift`, `UnderstoryKit/Practice/PracticeCheck.swift`
+Files: `Tools/Sources/SignedBuild/{SignedBuild,Shell,PushedCommit,AppleBuild,LinuxBuild,DeviceInstall,CheckReport}.swift`, `UnderstoryUI/Devices/{BundledHost,ComputerStore}.swift`, `UnderstoryUI/Navigation/LaunchCheck.swift`, `UnderstoryKit/Practice/PracticeCheck.swift`
 
 ---
 

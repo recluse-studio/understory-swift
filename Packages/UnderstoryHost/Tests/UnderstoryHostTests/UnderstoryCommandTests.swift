@@ -5,11 +5,6 @@ import UnderstoryKit
 
 @testable import UnderstoryHost
 
-#if canImport(Vision)
-    import CoreGraphics
-    import Vision
-#endif
-
 struct UnderstoryCommandTests {
     @Test(.timeLimit(.minutes(1))) func commandRunsAThreadAgainstALiveHost() async throws {
         let home = FileManager.default.temporaryDirectory.appending(path: "command-\(UUID())")
@@ -17,6 +12,11 @@ struct UnderstoryCommandTests {
         let understory = try BuiltProgram("understory", home: home)
 
         // A real host starts, refuses a second one, and stops when asked.
+        // It keeps to this computer, so a test is never announced to the network.
+        try FileManager.default.createDirectory(at: home, withIntermediateDirectories: true)
+        var settings = HostSettings()
+        settings.allowsOtherDevices = false
+        try JSONEncoder.history.encode(settings).write(to: home.appending(path: "settings.json"))
         let served = try understory.start(["serve", "--port", "0"])
         #expect(await served.nextLine()?.hasPrefix("Understory is running on ") == true)
         let process = try #require(await served.nextAddress(in: home)).process
@@ -43,8 +43,17 @@ struct UnderstoryCommandTests {
         #expect(
             try await understory.run("threads", "--colour", "red").complaint.contains("There is no --colour option"))
 
-        let paired = try await understory.run("pair").printed
-        try Self.checkSquare(paired)
+        // A new device asks, and the allow command lets it in.
+        let allowing = Task { try await understory.run("allow").printed }
+        let address = try #require(HostAddress.local(in: home))
+        let host = FoundHost(id: "host", name: "Practice", addresses: ["127.0.0.1"], port: address.port)
+        let phone = HostConnection(PairedComputer(asking: host, deviceName: "Harbour iPhone")) {
+            try await CommandChannel.open(to: $0)
+        }
+        await phone.start()
+        #expect(try await allowing.value.hasSuffix("Harbour iPhone is connected."))
+        await phone.stop()
+        #expect(try await understory.run("devices").printed.contains("Harbour iPhone"))
         let doctor = try await understory.run("doctor").printed
         #expect(doctor.contains("The host is running on port ") && !doctor.contains("Fix the tide"))
         #expect(await Self.stop(worker, practice) == 0)
@@ -97,35 +106,6 @@ struct UnderstoryCommandTests {
 
         The tide times are right again, and all 12 tests pass.
         """
-
-    /// A camera must read the same code that is printed below the square.
-    private static func checkSquare(_ printed: String) throws {
-        let lines = printed.split(separator: "\n").map(String.init)
-        let code = try #require(lines.last { PairingCode(text: $0) != nil })
-        let square = try #require(QRCode(code))
-        #expect(lines.contains(square.lines[10]))
-        #if canImport(Vision)
-            let (scale, edge) = (8, 4)
-            let side = (QRCode.size + edge * 2) * scale
-            let canvas = try #require(
-                CGContext(
-                    data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: 0,
-                    space: CGColorSpaceCreateDeviceGray(),
-                    bitmapInfo: CGImageAlphaInfo.none.rawValue))
-            canvas.setFillColor(gray: 1, alpha: 1)
-            canvas.fill(CGRect(x: 0, y: 0, width: side, height: side))
-            canvas.setFillColor(gray: 0, alpha: 1)
-            for row in 0..<QRCode.size {
-                for column in 0..<QRCode.size where square.isDark(row: row, column: column) {
-                    let bottom = side - (row + edge + 1) * scale
-                    canvas.fill(CGRect(x: (column + edge) * scale, y: bottom, width: scale, height: scale))
-                }
-            }
-            let request = VNDetectBarcodesRequest()
-            try VNImageRequestHandler(cgImage: try #require(canvas.makeImage())).perform([request])
-            #expect(request.results?.first?.payloadStringValue == code)
-        #endif
-    }
 }
 
 extension ChildProcess {

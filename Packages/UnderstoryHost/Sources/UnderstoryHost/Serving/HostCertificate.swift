@@ -1,4 +1,4 @@
-// Makes and keeps the certificate that proves to a paired device it has reached the right host.
+// Makes and keeps the certificate that proves to a connected device it has reached the right host.
 import Crypto
 import Foundation
 import NIOSSL
@@ -8,7 +8,7 @@ import X509
 
 public struct HostCertificate: Sendable {
     let context: NIOSSLContext
-    /// The mark a pairing code carries.
+    /// What a device remembers this host by.
     public let mark: Data
 
     /// Reads the certificate in this folder, or makes one the first time.
@@ -29,7 +29,7 @@ public struct HostCertificate: Sendable {
     }
 
     static func mark(of certificate: [UInt8]) -> Data {
-        Data(SHA256.hash(data: certificate)).prefix(PairingCode.markLength)
+        Data(Data(SHA256.hash(data: certificate)).prefix(PairedComputer.markLength))
     }
 
     private static func make(_ certificateFile: URL, _ keyFile: URL) throws {

@@ -4,14 +4,16 @@ import Foundation
 public actor PracticeLine: FrameChannel {
     private let service: any ThreadService
     private let name: String
-    private let pairing = PracticePairing()
+    private let devices: PracticeDevices
+    public nonisolated let certificateMark = Data()
     private let frames: AsyncStream<Data>
     private let deliver: AsyncStream<Data>.Continuation
     private var conversation: ServiceConversation?
     private var telling: Task<Void, any Error>?
 
-    public init(_ service: any ThreadService, name: String = "Practice Computer") {
+    public init(_ service: any ThreadService, name: String = "Practice Computer", isAsked: Bool = false) {
         self.service = service
+        devices = PracticeDevices(isAsked: isAsked)
         self.name = name
         (frames, deliver) = AsyncStream.makeStream()
     }
@@ -26,15 +28,18 @@ public actor PracticeLine: FrameChannel {
         switch try JSONDecoder.history.decode(DeviceMessage.self, from: frame) {
         case .hello:
             let deliver = deliver
-            try Self.write(.welcome(HostIdentity(id: UUID(), name: name), token: nil), to: deliver)
+            try Self.write(.welcome(HostIdentity(id: UUID(), name: name), token: nil, addresses: []), to: deliver)
+            try Self.write(.asking(await devices.asking), to: deliver)
             let conversation = ServiceConversation(service) { try Self.write($0, to: deliver) }
+            await conversation.listen()
             self.conversation = conversation
             telling = Task { try await conversation.run() }
         case .request(let number, let request):
             Task {
-                let paired = await pairing.answer(request)
-                let reply = if let paired { paired } else { await service.perform(request) }
+                let answer = await devices.answer(request)
+                let reply = if let answer { answer } else { await service.perform(request) }
                 try? Self.write(.reply(number, reply), to: deliver)
+                if case .allow = request { try? Self.write(.asking(await devices.asking), to: deliver) }
             }
         case let message: try await conversation?.take(message)
         }

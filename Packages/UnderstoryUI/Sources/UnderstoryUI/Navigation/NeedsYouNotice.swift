@@ -31,6 +31,19 @@ public final class NeedsYouNotice: NSObject, UNUserNotificationCenterDelegate {
         }
     }
 
+    /// Choosing it only opens the app, where the question is asked.
+    public func sendAsking(_ device: AskingDevice, for computer: String) {
+        Task {
+            let center = UNUserNotificationCenter.current()
+            guard (try? await center.requestAuthorization(options: [.alert, .sound])) == true else { return }
+            let content = UNMutableNotificationContent()
+            content.title = "\(device.name) wants to use \(computer)"
+            content.body = "Open Understory to allow or decline it."
+            try? await center.add(
+                UNNotificationRequest(identifier: device.id.uuidString, content: content, trigger: nil))
+        }
+    }
+
     public nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse
     )

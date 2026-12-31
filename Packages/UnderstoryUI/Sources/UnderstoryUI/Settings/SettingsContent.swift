@@ -10,9 +10,8 @@ enum SettingsContent {
     }
     enum Devices {
         static let allow = "Allow other devices"
-        static let allowHint = "Paired devices on your network can use this computer."
-        static let pair = "Pair a device"
-        static let paired = "Paired devices"
+        static let allowHint = "Your own Tailscale devices connect at once. Others ask here first."
+        static let connected = "Connected devices"
     }
     enum Attention {
         static let notify = "Notify when a thread needs me"
@@ -28,8 +27,7 @@ enum SettingsContent {
             .init(
                 title: "Devices",
                 controls: [
-                    .init(label: Devices.allow, hint: Devices.allowHint), .init(label: Devices.pair),
-                    .init(label: Devices.paired),
+                    .init(label: Devices.allow, hint: Devices.allowHint), .init(label: Devices.connected),
                 ]),
             .init(
                 title: "Attention",

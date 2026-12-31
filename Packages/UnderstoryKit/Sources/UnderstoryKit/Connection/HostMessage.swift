@@ -2,7 +2,10 @@
 import Foundation
 
 public enum HostMessage: Codable, Sendable, Equatable {
-    case welcome(HostIdentity, token: String?)
+    /// A new device also gets a token, and every address the host can be reached at.
+    case welcome(HostIdentity, token: String?, addresses: [String])
+    /// The device must be allowed by a person at the computer first.
+    case waiting
     case refused(Refusal)
     /// Sent after the welcome and whenever the list of projects changes.
     case overview([ThreadSummary], [Project])
@@ -10,6 +13,8 @@ public enum HostMessage: Codable, Sendable, Equatable {
     case removed(ThreadID)
     case events([ThreadEvent])
     case reply(Int, HostReply)
+    /// Devices waiting to be allowed. Only programs on the computer itself are told.
+    case asking([AskingDevice])
 }
 
 public struct HostIdentity: Codable, Sendable, Equatable {
@@ -23,12 +28,12 @@ public struct HostIdentity: Codable, Sendable, Equatable {
 }
 
 public enum Refusal: String, Codable, Sendable, Equatable, Error {
-    case wrongCode, notPaired, updateDevice, updateHost
+    case notAllowed, notPaired, updateDevice, updateHost
 
     public var message: String {
         switch self {
-        case .wrongCode: "That pairing code has expired or was already used. Make a new one on the computer."
-        case .notPaired: "This device is no longer paired with that computer. Pair it again."
+        case .notAllowed: "It was not allowed on the computer. Try again, then press Allow there."
+        case .notPaired: "This device was removed from that computer. Connect it again."
         case .updateDevice: "The computer runs a newer Understory. Update this device."
         case .updateHost: "This device runs a newer Understory. Update the computer."
         }
@@ -47,8 +52,20 @@ public enum HostReply: Codable, Sendable, Equatable {
     case agents([AgentReport])
     case settings(HostSettings)
     case devices([PairedDevice])
-    case pairingCode(String, expires: Date)
     case failed(String)
+}
+
+/// A device that wants to use this host and has not been let in.
+public struct AskingDevice: Codable, Sendable, Equatable, Identifiable {
+    public let id: UUID
+    public let name: String
+    public let address: String
+
+    public init(id: UUID = UUID(), name: String, address: String) {
+        self.id = id
+        self.name = name
+        self.address = address
+    }
 }
 
 /// A device that may use this host. Its token never leaves the device.
