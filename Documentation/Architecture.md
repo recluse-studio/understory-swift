@@ -39,7 +39,7 @@ understory-swift/
 
 ```
 Mac app ─┐
-iPhone ──┼── WebSocket over TLS ── host (`understory serve`) ── agent command lines
+iPhone ──┼── messages over TLS ── host (`understory serve`) ── agent command lines
 iPad ────┤                              ├── git
 command ─┘                              └── ~/.understory
 ```

@@ -10,7 +10,7 @@ Written 30 December 2026 against Understory `96ee2647067`. Scope comes from [Den
 |---|---|---|---|
 | 1 | Foundation | The packages exist and the code standard enforces itself | Done, 30 December 2026. All five packages build; 0 breaks; seven kinds of bad file rejected |
 | 2 | Foundation | A thread survives a crash | Done, 30 December 2026. 499 of 499 whole events replay; the torn one is set aside |
-| 3 | Foundation | A paired device follows a thread; a stranger cannot | Not started |
+| 3 | Foundation | A paired device follows a thread; a stranger cannot | Done, 30 December 2026. 61 of 61 events once and in order over both lines; used code, wrong certificate and removed device refused |
 | 4 | Agents | Claude Code runs a turn | Not started |
 | 5 | Agents | Codex, Antigravity and OpenCode run the same turn | Not started |
 | 6 | Work | Each thread has its own folder, its changes and Undo | Not started |
@@ -90,14 +90,14 @@ Starts a real host on a free loopback port. A device pairs with a one-time code,
 Subtasks
 
 1. Define `HostMessage` and `DeviceMessage`, with a protocol version. A mismatch says which side to update.
-2. Serve WebSocket over TLS with swift-nio. Make the host's certificate on first start and keep its key readable by the owner only.
+2. Serve length-prefixed JSON messages over TLS with swift-nio. No web browser connects, so there is no HTTP or WebSocket layer. Make the host's certificate on first start and keep its key readable by the owner only.
 3. Make `PairingCode`: address list, certificate fingerprint and a single-use secret that expires in ten minutes. Include the Tailscale address when the machine has one. Compare secrets in constant time and limit tries.
 4. Give each paired device its own token. Store only its hash on the host, and the token in the device's data-protection keychain.
 5. Write `HostConnection` with Network.framework: pin the certificate, reconnect with backoff, resume from the last sequence. Write the NIO client that the command uses.
 6. Listen on loopback only, until Allow other devices is on. The Mac app uses a local token file that only its owner can read.
-7. Limit message size and file transfer to 20 MB. Serve a file only if its resolved path is inside that thread's folder.
+7. Limit a file to 20 MB and any message to 28 MB. Serve a file only if its resolved path is inside that thread's folder.
 
-Files: `UnderstoryKit/Connection/{HostMessage,DeviceMessage,PairingCode,HostConnection,EventBacklog}.swift`, `UnderstoryHost/Serving/{ThreadServer,DeviceSession,HostCertificate,PairedDevices,PairingDesk,CommandConnection}.swift`
+Files: `UnderstoryKit/Connection/{HostMessage,DeviceMessage,ThreadService,PairingCode,HostConnection,NetworkChannel,PairedComputer,EventBacklog}.swift`, `UnderstoryHost/Serving/{ThreadServer,DeviceSession,FrameCodec,HostCertificate,PairedDevices,PairingDesk,CommandChannel}.swift`
 
 ---
 
