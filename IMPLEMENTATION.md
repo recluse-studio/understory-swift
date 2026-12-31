@@ -12,7 +12,7 @@ Written 30 December 2026 against Understory `96ee2647067`. Scope comes from [Den
 | 2 | Foundation | A thread survives a crash | Done, 30 December 2026. 499 of 499 whole events replay; the torn one is set aside |
 | 3 | Foundation | A paired device follows a thread; a stranger cannot | Done, 30 December 2026. 61 of 61 events once and in order over both lines; used code, wrong certificate and removed device refused |
 | 4 | Agents | Claude Code runs a turn | Done, 30 December 2026. The recorded turn matches event for event; answers reach the program; stopping ends its helpers too |
-| 5 | Agents | Codex, Antigravity and OpenCode run the same turn | Not started |
+| 5 | Agents | Codex, Antigravity and OpenCode run the same turn | Done, 30 December 2026. Four agents tell one story; Codex declares it cannot wait on questions; real programs accepted every message |
 | 6 | Work | Each thread has its own folder, its changes and Undo | Not started |
 | 7 | Work | Six threads run together and only the waiting one asks | Not started |
 | 8 | Work | The host runs by itself on Mac and Linux | Not started |
@@ -138,7 +138,7 @@ Subtasks
 5. Offer a permission choice only where the agent enforces it.
 6. Write `AgentFinder`: which agents are installed, their version, models and effort levels, and the install or sign-in command if missing. Looking must never start a session.
 
-Files: `UnderstoryHost/Agents/{JSONRPCChannel,CodexAgent,CodexWire,CodexEvents,ProtocolAgent,ProtocolWire,ProtocolEvents,AgentCatalog,AgentFinder}.swift`
+Files: `UnderstoryHost/Agents/{JSONRPCChannel,CodexAgent,CodexSession,CodexWire,CodexEvents,ProtocolAgent,ProtocolSession,ProtocolWire,ProtocolEvents,AgentCatalog,AgentFinder}.swift`
 
 ---
 
