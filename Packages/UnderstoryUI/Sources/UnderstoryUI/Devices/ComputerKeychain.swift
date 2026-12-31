@@ -3,15 +3,6 @@ import Foundation
 import Security
 import UnderstoryKit
 
-/// Where paired computers are kept. Practice and tests keep them in memory.
-struct ComputerStore {
-    var read: () throws -> [PairedComputer]
-    var write: ([PairedComputer]) throws -> Void
-
-    static var memory: ComputerStore { ComputerStore(read: { [] }, write: { _ in }) }
-    static var keychain: ComputerStore { ComputerStore(read: ComputerKeychain.read, write: ComputerKeychain.write) }
-}
-
 enum ComputerKeychain {
     struct Problem: LocalizedError {
         let status: OSStatus

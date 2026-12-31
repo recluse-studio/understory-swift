@@ -18,7 +18,10 @@ struct UnderstoryApp: App {
 
     var body: some Scene {
         WindowGroup("Understory", id: "main") {
-            MainWindow(model: model).task { model.start() }
+            MainWindow(model: model).task {
+                await LaunchCheck.run()
+                model.start()
+            }
         }
         .commands { AppMenus() }
         // A phone drops its connections in the background, so it tries again at once on return.

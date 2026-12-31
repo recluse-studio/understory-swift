@@ -17,7 +17,7 @@ struct OfflineState: View {
             PoiseEmptyStateContent(
                 title: "\(name) cannot be reached",
                 message: isThisComputer
-                    ? "Understory's helper is not running on this Mac."
+                    ? "Understory's helper is not running. If you turned it off, turn it on in System Settings, under Login Items."
                     : "Check that it is awake and on the same network. This reconnects by itself.",
                 actionTitle: "Try Again")
         }

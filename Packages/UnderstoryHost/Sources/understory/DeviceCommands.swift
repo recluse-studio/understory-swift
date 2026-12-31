@@ -17,7 +17,7 @@ enum DeviceCommands {
         let square = QRCode(code)?.lines.joined(separator: "\n") ?? ""
         print(
             """
-            On your iPhone or iPad, open Understory and choose Pair a Computer. Scan this, or type the code below.
+            On your iPhone or iPad, open Understory and choose Connect a Computer. Scan this, or type the code below.
 
             \(square)
 

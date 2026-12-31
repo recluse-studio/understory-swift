@@ -10,12 +10,14 @@ public enum AppLaunch {
         {
             return HostModel(computers: [practice(scene)], drafts: DraftStore(file: temporary("drafts.json")))
         }
-        return HostModel(computers: local.map { [$0] } ?? [], drafts: .standard, store: .keychain, greets: true)
+        return HostModel(computers: local.map { [$0] } ?? [], drafts: .standard, store: .standard, greets: true)
     }
 
     /// The computer this app runs on. An iPhone or iPad runs no agents, so it has none.
     private static var local: ComputerModel? {
         #if os(macOS)
+            // The App Store edition holds no helper, so it connects to other computers only.
+            guard BundledHost.isBundled || HostAddress.local() != nil else { return nil }
             let name = Host.current().localizedName ?? "This Mac"
             let place = PairedComputer(
                 id: HostAddress.thisComputer, name: name, addresses: [], port: 0, certificateMark: Data(),
@@ -23,7 +25,10 @@ public enum AppLaunch {
             return ComputerModel(
                 place, isThisComputer: true,
                 locate: {
-                    guard let running = HostAddress.local() else { throw ConnectionError.closed }
+                    guard let running = HostAddress.local() else {
+                        try await BundledHost.start()
+                        throw ConnectionError.closed
+                    }
                     return running
                 })
         #else

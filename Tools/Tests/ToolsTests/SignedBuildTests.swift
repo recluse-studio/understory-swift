@@ -1,0 +1,86 @@
+// Proves that every signed build finishes the same practice thread, on the device it is made for.
+import Foundation
+import Testing
+
+@testable import SignedBuild
+
+@Suite(.serialized)
+struct SignedBuildTests {
+    private static let release = SignedBuild.release
+    private static let mac = release.appending(path: "mac/Understory.app")
+    private static let phone = release.appending(path: "phone/Understory.app")
+    private static let store = release.appending(path: "store/Understory.app")
+    private static let download = release.appending(path: "download/Understory.app")
+
+    @Test func everyBuildFinishesThePracticeThread() throws {
+        for app in [Self.mac, Self.phone, Self.store, Self.download] { try checkSignature(app) }
+        try checkStoreEdition()
+        try Shell.run(["xcrun", "stapler", "validate", Self.download.path(percentEncoded: false)])
+        try Shell.run(["spctl", "-a", "-vv", Self.download.path(percentEncoded: false)])
+
+        let first = try CheckReport.mac(Self.mac)
+        #expect(first.isFinished && first.entries.count > 5, "\(first)")
+        var others = try [Self.store, Self.download].map(CheckReport.mac)
+        others += try LinuxBuild.kinds.map { try CheckReport.linux($0, in: Self.release) }
+        for device in [DeviceInstall.iPhone, .iPad] {
+            try device.install(Self.phone)
+            others.append(try device.check())
+        }
+        others += try checkAgainstTheMac()
+        for report in others {
+            #expect(report.isFinished, "\(report.platform): \(report.problem ?? "no reason given")")
+            #expect(report.entries == first.entries, "\(report.platform) played a different thread")
+            #expect(report.keepsComputers != false, "\(report.platform) could not keep a paired computer")
+        }
+    }
+
+    private func checkSignature(_ app: URL) throws {
+        let path = app.path(percentEncoded: false)
+        try Shell.run(["codesign", "--verify", "--deep", "--strict", path])
+        let signature = try Shell.run(["codesign", "-dvv", path])
+        #expect(signature.contains("TeamIdentifier=K6UNYT9332"), "\(path)")
+        let authority = app == Self.download ? "Developer ID Application" : "Apple Development"
+        #expect(signature.contains("Authority=\(authority)"), "\(path)")
+        if app != Self.phone { #expect(signature.contains("(runtime)"), "\(path) has no hardened runtime") }
+    }
+
+    /// Apple's sandbox, and no program that runs agents.
+    private func checkStoreEdition() throws {
+        let path = Self.store.path(percentEncoded: false)
+        let rights = try Shell.run(["codesign", "-d", "--entitlements", "-", "--xml", path])
+        #expect(rights.contains("com.apple.security.app-sandbox</key><true/>"))
+        #expect(!FileManager.default.fileExists(atPath: path + "/Contents/Helpers"))
+        #expect(!FileManager.default.fileExists(atPath: path + "/Contents/Library/LaunchAgents"))
+    }
+
+    /// Runs the host inside the signed Mac app, pairs each device with it and plays the thread there.
+    private func checkAgainstTheMac() throws -> [CheckReport] {
+        let program = Self.mac.appending(path: "Contents/Helpers/understory")
+        let home = FileManager.default.temporaryDirectory.appending(path: "check-host-\(UUID())")
+        defer { try? FileManager.default.removeItem(at: home) }
+        let place = ["UNDERSTORY_HOME": home.path(percentEncoded: false)]
+        let host = Process()
+        host.executableURL = program
+        host.arguments = ["practice", "--scene", "empty"]
+        host.environment = ProcessInfo.processInfo.environment.merging(place) { $1 }
+        host.standardOutput = FileHandle.nullDevice
+        try host.run()
+        defer {
+            host.terminate()
+            host.waitUntilExit()
+        }
+        let started = Date()
+        while !FileManager.default.fileExists(atPath: home.appending(path: "host.json").path(percentEncoded: false)) {
+            guard Date().timeIntervalSince(started) < 20 else {
+                throw BuildProblem(description: "The host never started")
+            }
+            Thread.sleep(forTimeInterval: 0.1)
+        }
+        struct Code: Decodable { let code: String }
+        return try [DeviceInstall.iPhone, .iPad].map { device in
+            let said = try Shell.run([program.path(percentEncoded: false), "pair", "--json"], environment: place)
+            let code = try JSONDecoder().decode(Code.self, from: Data(said.utf8)).code
+            return try device.check(["--pair", code])
+        }
+    }
+}

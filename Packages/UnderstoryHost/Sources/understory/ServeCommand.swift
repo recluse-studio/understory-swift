@@ -15,7 +15,8 @@ enum ServeCommand {
     }
 
     static func practice(_ words: CommandWords) async throws {
-        try words.check(allows: ["port", "scene"])
+        try words.check(allows: ["port", "scene", "check"])
+        if words.has("check") { return try await check() }
         let name = words.option("scene") ?? PracticeScene.sixThreads.rawValue
         guard let scene = PracticeScene(rawValue: name) else {
             throw CommandProblem(
@@ -34,6 +35,17 @@ enum ServeCommand {
         await waitForStop()
         await host.stop()
         if given == nil { try? FileManager.default.removeItem(at: folder) }
+    }
+
+    /// Plays the lesson inside this program and prints the report other programs read.
+    private static func check() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "understory-check-\(UUID())")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let practice = try await PracticeHost(folder: folder)
+        let connection = HostConnection(PracticeLine.computer) { _ in PracticeLine(practice.supervisor) }
+        let report = await PracticeCheck.run(over: connection)
+        say(String(decoding: try JSONEncoder().encode(report), as: UTF8.self))
+        if !report.isFinished { exit(1) }
     }
 
     private static func say(_ text: String) {

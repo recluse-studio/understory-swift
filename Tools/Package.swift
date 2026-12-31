@@ -7,6 +7,7 @@ let package = Package(
     platforms: [.macOS("27.0")],
     targets: [
         .target(name: "RepositoryStandard"),
-        .testTarget(name: "ToolsTests", dependencies: ["RepositoryStandard"]),
+        .executableTarget(name: "SignedBuild"),
+        .testTarget(name: "ToolsTests", dependencies: ["RepositoryStandard", "SignedBuild"]),
     ]
 )

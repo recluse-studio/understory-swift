@@ -92,7 +92,7 @@ Subtasks
 1. Define `HostMessage` and `DeviceMessage`, with a protocol version. A mismatch says which side to update.
 2. Serve length-prefixed JSON messages over TLS with swift-nio. No web browser connects, so there is no HTTP or WebSocket layer. Make the host's certificate on first start and keep its key readable by the owner only.
 3. Make `PairingCode`: address list, certificate fingerprint and a single-use secret that expires in ten minutes. Include the Tailscale address when the machine has one. Compare secrets in constant time and limit tries.
-4. Give each paired device its own token. Store only its hash on the host, and the token in the device's data-protection keychain.
+4. Give each paired device its own token. Store only its hash on the host, and the token in the iPhone or iPad's data-protection keychain. A Mac app downloaded from the web has none, so it keeps a file only its owner can read.
 5. Write `HostConnection` with Network.framework: pin the certificate, reconnect with backoff, resume from the last sequence. Write the NIO client that the command uses.
 6. Listen on loopback only, until Allow other devices is on. The Mac app uses a local token file that only its owner can read.
 7. Limit a file to 20 MB and any message to 28 MB. Serve a file only if its resolved path is inside that thread's folder.
@@ -264,7 +264,7 @@ Subtasks
 7. Sign the download edition with Developer ID and notarize it through `recluse-members/packaging`. Put the Mac and Linux files in `Release/`. Do not publish them.
 8. Install on Drew's iPhone and iPad with `devicectl`. If a keychain prompt appears, cancel it, record what asked, and mark the stage Incomplete.
 
-Files: `Tools/Sources/SignedBuild/{SignedBuild,PushedCommit,AppleBuild,LinuxBuild,DeviceInstall,PracticeCheck}.swift`, `UnderstoryUI/Devices/PairingScanner.swift`
+Files: `Tools/Sources/SignedBuild/{SignedBuild,Shell,PushedCommit,AppleBuild,LinuxBuild,DeviceInstall,CheckReport}.swift`, `UnderstoryUI/Devices/{PairingScanner,BundledHost,ComputerStore}.swift`, `UnderstoryUI/Navigation/LaunchCheck.swift`, `UnderstoryKit/Practice/PracticeCheck.swift`
 
 ---
 

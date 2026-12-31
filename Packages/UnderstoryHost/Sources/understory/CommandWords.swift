@@ -4,7 +4,7 @@ struct CommandWords {
     private(set) var words: [String] = []
     private var options: [String: String] = [:]
     private var switches: Set<String> = []
-    private static let plainSwitches: Set<String> = ["json", "wait", "now", "here", "help"]
+    private static let plainSwitches: Set<String> = ["json", "wait", "now", "here", "help", "check"]
 
     init(_ arguments: [String]) throws {
         var rest = arguments[...]

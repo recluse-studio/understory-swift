@@ -95,10 +95,16 @@ public struct SettingsPage: View {
         }
     }
 
+    /// A phone holds no connection in the background, so its limit is said plainly.
+    private static let noticeHint =
+        ThisDevice.isTouch
+        ? "On this \(ThisDevice.name), notices arrive only while Understory is open and connected."
+        : "This one belongs to this Mac."
+
     private func attention(_ computer: ComputerModel) -> some View {
         PoiseSettingsSection("Attention") {
             PoiseToggleRow(
-                SettingsContent.Attention.notify, hint: "This one belongs to this \(ThisDevice.name).", isOn: $notifies)
+                SettingsContent.Attention.notify, hint: Self.noticeHint, isOn: $notifies)
             PoisePickerRow(SettingsContent.Attention.settle, selection: setting(\.settleAfterHours, computer)) {
                 ForEach(SettingsContent.settleChoices, id: \.title) { Text($0.title).tag($0.hours) }
             }

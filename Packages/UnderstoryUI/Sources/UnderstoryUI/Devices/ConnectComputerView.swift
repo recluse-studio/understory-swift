@@ -17,6 +17,9 @@ struct ConnectComputerView: View {
             )
             .font(PoiseTypography.reading).foregroundStyle(Color.poiseInk)
             .fixedSize(horizontal: false, vertical: true)
+            #if os(iOS)
+                PairingScanner { text = $0 }
+            #endif
             PoiseField("Pairing code", text: $text)
             if !text.isEmpty, code == nil {
                 Text("That code is not complete yet.").font(PoiseTypography.label).foregroundStyle(Color.poiseMid)

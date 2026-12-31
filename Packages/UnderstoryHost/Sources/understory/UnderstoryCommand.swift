@@ -18,6 +18,7 @@ struct UnderstoryCommand {
         understory devices [--revoke <name>]
         understory doctor                          Check that everything is ready
         understory practice [--scene six-threads]  Try it with a pretend agent
+        understory practice --check                Play one practice thread and report how it went
 
         A thread is named by the first letters of its ID. Add --json to threads, show, start, send, answer,
         pair, devices and doctor for other programs. --here works in the project's own folder.
