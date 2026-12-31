@@ -44,7 +44,7 @@ final class LineReader: @unchecked Sendable {
             }
             let count = Foundation.read(file, &chunk, chunk.count)
             guard count > 0, held.count < Self.maxLine else {
-                defer { held = Data() }
+                defer { (held, searched) = (Data(), 0) }
                 return held.isEmpty || count > 0 ? nil : String(decoding: held, as: UTF8.self)
             }
             held.append(contentsOf: chunk[..<count])

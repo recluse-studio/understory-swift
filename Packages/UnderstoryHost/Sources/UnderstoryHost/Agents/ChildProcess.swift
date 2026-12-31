@@ -47,6 +47,9 @@ final class ChildProcess: Sendable {
 
     func write(_ line: String) async throws { try await input.write(Data((line + "\n").utf8)) }
 
+    /// Sends text exactly as it is, with no line ending added.
+    func write(exactly text: String) async throws { try await input.write(Data(text.utf8)) }
+
     func closeInput() async { await input.close() }
 
     /// The exit code once it ends, and the last lines it wrote about errors.

@@ -13,7 +13,7 @@ Written 30 December 2026 against Understory `96ee2647067`. Scope comes from [Den
 | 3 | Foundation | A paired device follows a thread; a stranger cannot | Done, 30 December 2026. 61 of 61 events once and in order over both lines; used code, wrong certificate and removed device refused |
 | 4 | Agents | Claude Code runs a turn | Done, 30 December 2026. The recorded turn matches event for event; answers reach the program; stopping ends its helpers too |
 | 5 | Agents | Codex, Antigravity and OpenCode run the same turn | Done, 30 December 2026. Four agents tell one story; Codex declares it cannot wait on questions; real programs accepted every message |
-| 6 | Work | Each thread has its own folder, its changes and Undo | Not started |
+| 6 | Work | Each thread has its own folder, its changes and Undo | Done, 30 December 2026. Every byte restored; project files, index and branches unchanged; undo refuses when a file changed later |
 | 7 | Work | Six threads run together and only the waiting one asks | Not started |
 | 8 | Work | The host runs by itself on Mac and Linux | Not started |
 | 9 | App | A thread can be run start to finish in the Mac app | Not started |

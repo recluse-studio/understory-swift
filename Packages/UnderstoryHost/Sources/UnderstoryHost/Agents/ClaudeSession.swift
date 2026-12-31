@@ -161,7 +161,7 @@ actor ClaudeSession: AgentSession {
 }
 
 extension [PendingRequest.Choice] {
-    static func approval(_ yes: String = "Allow", _ no: String = "Deny") -> Self {
+    static func approval(_ yes: String = "Allow", _ no: String = "Decline") -> Self {
         [.init(id: "allow", title: yes), .init(id: "deny", title: no, allows: false)]
     }
 }
