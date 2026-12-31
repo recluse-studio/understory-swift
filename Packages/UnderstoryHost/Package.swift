@@ -27,6 +27,9 @@ let package = Package(
     targets: [
         .target(name: "UnderstoryHost", dependencies: ["UnderstoryKit"] + network),
         .executableTarget(name: "understory", dependencies: ["UnderstoryHost"]),
-        .testTarget(name: "UnderstoryHostTests", dependencies: ["UnderstoryHost"]),
+        .executableTarget(name: "AgentReplay", path: "Tests/AgentReplay"),
+        .testTarget(
+            name: "UnderstoryHostTests", dependencies: ["UnderstoryHost", "AgentReplay"],
+            resources: [.copy("Recordings")]),
     ]
 )

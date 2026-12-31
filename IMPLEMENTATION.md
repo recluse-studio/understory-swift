@@ -11,7 +11,7 @@ Written 30 December 2026 against Understory `96ee2647067`. Scope comes from [Den
 | 1 | Foundation | The packages exist and the code standard enforces itself | Done, 30 December 2026. All five packages build; 0 breaks; seven kinds of bad file rejected |
 | 2 | Foundation | A thread survives a crash | Done, 30 December 2026. 499 of 499 whole events replay; the torn one is set aside |
 | 3 | Foundation | A paired device follows a thread; a stranger cannot | Done, 30 December 2026. 61 of 61 events once and in order over both lines; used code, wrong certificate and removed device refused |
-| 4 | Agents | Claude Code runs a turn | Not started |
+| 4 | Agents | Claude Code runs a turn | Done, 30 December 2026. The recorded turn matches event for event; answers reach the program; stopping ends its helpers too |
 | 5 | Agents | Codex, Antigravity and OpenCode run the same turn | Not started |
 | 6 | Work | Each thread has its own folder, its changes and Undo | Not started |
 | 7 | Work | Six threads run together and only the waiting one asks | Not started |
@@ -120,7 +120,7 @@ Subtasks
 6. Map permissions: Ask is `manual`, Auto is `auto`, Full access is `bypassPermissions`. If the running session reports a different mode, show that one.
 7. Turn a missing program, a signed-out account and a reached limit into plain messages with the command that fixes them.
 
-Files: `UnderstoryKit/Supervision/{CodingAgent,AgentSession,AgentEvent,AgentAbilities,PermissionChoice}.swift`, `UnderstoryHost/Agents/{ChildProcess,AgentEnvironment,ClaudeAgent,ClaudeWire,ClaudeEvents}.swift`
+Files: `UnderstoryKit/Supervision/{CodingAgent,AgentSession,AgentEvent,AgentAbilities,PermissionChoice}.swift`, `UnderstoryHost/Agents/{ChildProcess,LineReader,ProcessFamily,AgentEnvironment,JSONValue,QuestionRound,ResetTime,ClaudeAgent,ClaudeSession,ClaudeWire,ClaudeEvents}.swift`
 
 ## Stage 5. Codex, Antigravity and OpenCode run the same turn
 
