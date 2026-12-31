@@ -9,6 +9,9 @@ public struct MainWindow: View {
     @State private var columns = NavigationSplitViewVisibility.automatic
     @State private var compactColumn = NavigationSplitViewColumn.sidebar
 
+    @State private var isConnecting = false
+    @State private var firstRun: PoiseFirstRunPresentation?
+
     public init(model: HostModel, opening ref: ThreadRef? = nil) {
         self.model = model
         _selection = State(initialValue: ref)
@@ -20,12 +23,14 @@ public struct MainWindow: View {
             ThreadSidebar(model: model, selection: $selection) {
                 selection = nil
                 compactColumn = .detail
+            } connect: {
+                isConnecting = true
             }
             .navigationSplitViewColumnWidth(min: 260, ideal: 320, max: 420)
         } detail: {
             VStack(spacing: 0) {
                 if let problem = model.problem {
-                    PoiseNotice(problem.text, undoTitle: nil) { problem.computer.problem = nil }
+                    PoiseNotice(problem, undoTitle: nil, onDismiss: model.dismissProblem)
                         .padding(PoiseSpacing.gutter)
                 }
                 detail
@@ -35,7 +40,15 @@ public struct MainWindow: View {
         .preferredColorScheme(.dark)
         .tint(Color.poiseBone)
         .onChange(of: selection) { if selection != nil { compactColumn = .detail } }
+        .onChange(of: model.opening, initial: true) {
+            guard let ref = model.opening else { return }
+            selection = ref
+            model.opening = nil
+        }
         .focusedSceneValue(\.chosenThread, $selection)
+        .focusedSceneValue(\.connectComputer) { isConnecting = true }
+        .sheet(isPresented: $isConnecting) { ConnectComputerView(model: model) }
+        .poiseFirstRun(FirstRunContent.content, presentation: $firstRun, showOnLaunch: model.greets)
     }
 
     @ViewBuilder
@@ -43,7 +56,7 @@ public struct MainWindow: View {
         if let ref = selection, let computer = model.computer(ref.computer) {
             ThreadView(ref: ref, computer: computer, model: model) { selection = nil }.id(ref)
         } else {
-            NewThreadView(model: model) { selection = $0 }
+            NewThreadView(model: model, connect: { isConnecting = true }) { selection = $0 }
         }
     }
 }

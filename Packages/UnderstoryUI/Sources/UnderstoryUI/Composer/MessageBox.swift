@@ -40,21 +40,22 @@ struct MessageBox: View {
             }
             if !images.isEmpty { AttachmentStrip(images: $images) }
             field
-            HStack(spacing: PoiseSpacing.step) {
-                if takesImages {
-                    Button("Attach") { isChoosingImage = true }.buttonStyle(.understory(.quiet))
-                        .accessibilityLabel("Attach a picture")
+            // One row where it fits, otherwise the agent's own row above the buttons.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: PoiseSpacing.step) {
+                    attachButton
+                    AgentPicker(choice: $choice, agents: computer.agents)
+                    Spacer(minLength: 0)
+                    sendButtons
                 }
-                AgentPicker(choice: $choice, agents: computer.agents)
-                Spacer(minLength: 0)
-                if isWorking, let thread {
-                    Button("Stop") { computer.tell(.stop(thread.id)) }.buttonStyle(.understory())
-                        .keyboardShortcut(".").accessibilityLabel("Stop this turn")
+                VStack(alignment: .leading, spacing: 0) {
+                    AgentPicker(choice: $choice, agents: computer.agents)
+                    HStack(spacing: PoiseSpacing.step) {
+                        attachButton
+                        Spacer(minLength: 0)
+                        sendButtons
+                    }
                 }
-                Button(isWorking ? "Queue" : "Send") { submit() }
-                    .buttonStyle(.understory(thread?.requests.isEmpty == false ? .secondary : .primary))
-                    .disabled(isEmpty || isSending || !computer.isConnected)
-                    .accessibilityLabel(isWorking ? "Queue this message" : "Send this message")
             }
         }
         .padding(PoiseSpacing.gutter)
@@ -65,6 +66,26 @@ struct MessageBox: View {
             attach(((try? result.get()) ?? []).compactMap(AttachedImage.init(file:)))
         }
         .onAppear { isFocused = !ThisDevice.isTouch }
+    }
+
+    @ViewBuilder
+    private var attachButton: some View {
+        if takesImages {
+            Button("Attach") { isChoosingImage = true }.buttonStyle(.understory(.quiet))
+                .accessibilityLabel("Attach a picture")
+        }
+    }
+
+    @ViewBuilder
+    private var sendButtons: some View {
+        if isWorking, let thread {
+            Button("Stop") { computer.tell(.stop(thread.id)) }.buttonStyle(.understory())
+                .keyboardShortcut(".").accessibilityLabel("Stop this turn")
+        }
+        Button(isWorking ? "Queue" : "Send") { submit() }
+            .buttonStyle(.understory(thread?.requests.isEmpty == false ? .secondary : .primary))
+            .disabled(isEmpty || isSending || !computer.isConnected)
+            .accessibilityLabel(isWorking ? "Queue this message" : "Send this message")
     }
 
     private var field: some View {

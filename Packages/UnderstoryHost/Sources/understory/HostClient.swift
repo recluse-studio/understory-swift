@@ -12,7 +12,8 @@ actor HostClient {
     private var problem: String?
 
     static func connect(_ home: HostHome) async throws -> HostClient {
-        let client = HostClient(try HostAddress.local(home))
+        guard let computer = HostAddress.local(in: home.folder) else { throw HostProblem.notRunning }
+        let client = HostClient(computer)
         try await client.begin()
         return client
     }

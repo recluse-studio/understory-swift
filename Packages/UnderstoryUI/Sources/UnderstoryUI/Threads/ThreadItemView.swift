@@ -27,7 +27,11 @@ struct ThreadItemView: View {
         VStack(alignment: .leading, spacing: PoiseSpacing.step * 2) {
             if !message.images.isEmpty {
                 ScrollView(.horizontal) {
-                    HStack { ForEach(message.images, id: \.self) { HostImage(name: $0, computer: computer) } }
+                    HStack {
+                        ForEach(message.images, id: \.self) {
+                            HostImage(name: $0, computer: computer, all: message.images)
+                        }
+                    }
                 }
             }
             if !message.text.isEmpty {
@@ -42,7 +46,7 @@ struct ThreadItemView: View {
         .background(Color.poiseLift, in: RoundedRectangle(cornerRadius: PoiseRadius.panel))
         .frame(maxWidth: .infinity, alignment: .trailing)
         .padding(.leading, PoiseSpacing.wideGutter * 2)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: message.images.isEmpty ? .combine : .contain)
         .accessibilityLabel("You: \(message.text)")
     }
 

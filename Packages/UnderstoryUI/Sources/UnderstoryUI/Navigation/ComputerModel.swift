@@ -27,15 +27,21 @@ public final class ComputerModel: Identifiable {
     @ObservationIgnored var onSummary: (ThreadSummary) -> Void = { _ in }
     @ObservationIgnored var onOverview: ([ThreadSummary]) -> Void = { _ in }
 
-    public init(_ computer: PairedComputer, isThisComputer: Bool = false, open: @escaping Opener = NetworkChannel.open)
-    {
+    /// `locate` looks for the computer again before each try, for one whose port changes.
+    public init(
+        _ computer: PairedComputer, isThisComputer: Bool = false,
+        open: @escaping Opener = NetworkChannel.open,
+        locate: (@Sendable () async throws -> PairedComputer)? = nil
+    ) {
         id = computer.id
         name = computer.name
         self.isThisComputer = isThisComputer
-        connection = HostConnection(computer, open: open)
+        connection = HostConnection(computer, locate: locate, open: open)
     }
 
     public var isConnected: Bool { if case .connected = status { true } else { false } }
+
+    var isRefused: Bool { if case .refused = status { true } else { false } }
 
     public func start() {
         guard listening == nil else { return }

@@ -1,5 +1,6 @@
 // Shows one thread: what was said and done, what it needs now, and where to answer.
 import PoiseKit
+import QuickLook
 import SwiftUI
 import UnderstoryKit
 
@@ -9,20 +10,25 @@ struct ThreadView: View {
     let model: HostModel
     let onDelete: () -> Void
     @State private var finder = ThreadFinder()
+    @State private var preview = FilePreview()
+    @State private var showsChanges = false
     /// How much a scroll bar takes from the thread's width, so the message box stays in line with it.
     @State private var widths = (window: CGFloat(0), content: CGFloat(0))
     /// A comfortable line of text.
     static let readingWidth: CGFloat = 760
+    private static let narrowWidth: CGFloat = 560
 
     var body: some View {
         Group {
             if let thread = computer.states[ref.thread] {
                 content(thread)
             } else {
-                Text(computer.isConnected ? "Opening this thread…" : "\(computer.name) cannot be reached.")
-                    .font(PoiseTypography.reading)
-                    .foregroundStyle(Color.poiseMid)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                if computer.isConnected {
+                    Text("Opening this thread…").font(PoiseTypography.reading).foregroundStyle(Color.poiseMid)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else {
+                    OfflineState(computer: computer).frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
             }
         }
         .background(Color.poiseGround)
@@ -34,7 +40,10 @@ struct ThreadView: View {
         let matches = finder.matches(thread.items)
         return VStack(spacing: 0) {
             ThreadHeader(
-                thread: thread, computer: computer, ref: ref, find: { finder.isOpen = true }, onDelete: onDelete)
+                thread: thread, computer: computer, ref: ref, isNarrow: widths.window < Self.narrowWidth,
+                find: { finder.isOpen = true },
+                showChanges: { showsChanges.toggle() }, onDelete: onDelete)
+            if !computer.isConnected { OfflineLine(computer: computer) }
             if finder.isOpen { FindBar(finder: $finder, matches: matches) }
             items(thread, found: finder.current(matches))
             VStack(spacing: PoiseSpacing.gutter) {
@@ -67,6 +76,21 @@ struct ThreadView: View {
             }
         )
         .environment(\.foundWords, finder.isOpen ? finder.words : "")
+        .environment(\.filePreview, preview)
+        .environment(
+            \.openURL,
+            OpenURLAction { url in
+                guard let path = FileLink.path(in: url) else { return .systemAction }
+                Task { await preview.open(path, in: ref.thread, on: computer) }
+                return .handled
+            }
+        )
+        .quickLookPreview($preview.shown, in: preview.files)
+        .inspector(isPresented: $showsChanges) {
+            ChangesPanel(thread: thread, ref: ref, computer: computer, drafts: model.drafts) { showsChanges = false }
+                .environment(\.filePreview, preview)
+                .inspectorColumnWidth(min: 320, ideal: 440, max: 720)
+        }
     }
 
     private func items(_ thread: ThreadState, found: Int?) -> some View {

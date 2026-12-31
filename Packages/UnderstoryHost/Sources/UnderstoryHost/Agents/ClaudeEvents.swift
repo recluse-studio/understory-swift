@@ -12,12 +12,12 @@ struct ClaudeEvents {
 
     /// Questions and approvals are handled by the session, which has to remember them.
     mutating func read(_ message: JSONValue) -> [AgentEvent] {
-        let events = translate(message)
+        let events = events(from: message)
         if let last = events.last { lastWasReply = if case .reply = last { true } else { false } }
         return events
     }
 
-    private mutating func translate(_ message: JSONValue) -> [AgentEvent] {
+    private mutating func events(from message: JSONValue) -> [AgentEvent] {
         // A subagent's own words stay out of the thread. Its step and its requests are shown.
         guard message["parent_tool_use_id"].string == nil else { return [] }
         switch message["type"].string {

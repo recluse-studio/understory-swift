@@ -30,7 +30,7 @@ public struct HostDoctor: Sendable {
     }
 
     private var running: Finding {
-        guard let computer = try? HostAddress.local(home) else {
+        guard let computer = HostAddress.local(in: home.folder) else {
             return Finding(isRight: false, text: HostProblem.notRunning.description)
         }
         return Finding(isRight: true, text: "The host is running on port \(computer.port).")

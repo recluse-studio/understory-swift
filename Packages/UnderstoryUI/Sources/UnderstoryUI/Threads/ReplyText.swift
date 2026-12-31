@@ -47,7 +47,7 @@ struct ReplyText: View {
     }
 
     private func text(_ words: AttributedString) -> some View {
-        Text(words.marking(foundWords)).lineSpacing(4).fixedSize(horizontal: false, vertical: true)
+        Text(words.linkingFiles().marking(foundWords)).lineSpacing(4).fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -57,6 +57,16 @@ extension EnvironmentValues {
 }
 
 extension AttributedString {
+    /// Makes each path written as code open its file.
+    func linkingFiles() -> AttributedString {
+        var linked = self
+        for run in runs where run.link == nil && run.inlinePresentationIntent?.contains(.code) == true {
+            let text = String(characters[run.range])
+            if FileLink.isPath(text) { linked[run.range].link = FileLink.url(for: text) }
+        }
+        return linked
+    }
+
     /// Marks every place the words appear, in reverse so it can be told apart in grey.
     func marking(_ words: String) -> AttributedString {
         guard !words.isEmpty else { return self }

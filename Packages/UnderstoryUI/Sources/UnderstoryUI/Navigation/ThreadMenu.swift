@@ -31,7 +31,7 @@ struct ThreadMenu: View {
     }
 
     var body: some View {
-        PoiseMenu(
+        ActionMenu(
             "Thread",
             items: actions.map { action in
                 PoiseMenuItem(title: words(action), isDestructive: action == .delete) { perform(action) }

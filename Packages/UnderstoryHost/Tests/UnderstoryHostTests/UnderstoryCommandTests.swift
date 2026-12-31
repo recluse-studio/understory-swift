@@ -131,6 +131,6 @@ struct UnderstoryCommandTests {
 extension ChildProcess {
     /// Reads the address a host has just published.
     fileprivate func nextAddress(in home: URL) throws -> HostAddress? {
-        try JSONDecoder().decode(HostAddress.self, from: Data(contentsOf: HostAddress.file(in: HostHome(folder: home))))
+        try JSONDecoder().decode(HostAddress.self, from: Data(contentsOf: HostAddress.file(in: home)))
     }
 }

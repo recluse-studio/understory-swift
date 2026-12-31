@@ -20,6 +20,8 @@ public actor HostConnection {
     public nonisolated let updates: AsyncStream<Update>
     private let announce: AsyncStream<Update>.Continuation
     private let open: @Sendable (PairedComputer) async throws -> any FrameChannel
+    /// Looks again before each try, for a host whose address changes when it restarts.
+    private let locate: (@Sendable () async throws -> PairedComputer)?
     private var computer: PairedComputer
     private var channel: (any FrameChannel)?
     private var isWelcome = false
@@ -30,10 +32,12 @@ public actor HostConnection {
     private static let pauses: [Duration] = [.milliseconds(300), .seconds(1), .seconds(3), .seconds(10)]
 
     public init(
-        _ computer: PairedComputer, open: @escaping @Sendable (PairedComputer) async throws -> any FrameChannel
+        _ computer: PairedComputer, locate: (@Sendable () async throws -> PairedComputer)? = nil,
+        open: @escaping @Sendable (PairedComputer) async throws -> any FrameChannel
     ) {
         self.computer = computer
         self.open = open
+        self.locate = locate
         (updates, announce) = AsyncStream.makeStream()
     }
 
@@ -103,6 +107,7 @@ public actor HostConnection {
     }
 
     private func converse() async throws {
+        if let locate { computer = try await locate() }
         let channel = try await open(computer)
         guard !Task.isCancelled else { return await channel.close() }
         self.channel = channel

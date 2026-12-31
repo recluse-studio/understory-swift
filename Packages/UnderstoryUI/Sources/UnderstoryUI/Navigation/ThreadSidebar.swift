@@ -7,6 +7,7 @@ struct ThreadSidebar: View {
     let model: HostModel
     @Binding var selection: ThreadRef?
     let startThread: () -> Void
+    let connect: () -> Void
     @State private var search = ""
     @State private var showsSettled = false
     @FocusState private var isSearching: Bool
@@ -31,6 +32,7 @@ struct ThreadSidebar: View {
                 }
                 .padding(.horizontal, PoiseSpacing.step * 2)
             }
+            SidebarFooter(model: model, connect: connect)
         }
         .padding(.vertical, PoiseSpacing.gutter)
         .background(Color.poiseShade)

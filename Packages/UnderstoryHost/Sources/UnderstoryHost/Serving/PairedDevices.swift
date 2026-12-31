@@ -19,10 +19,8 @@ public actor PairedDevices {
         let exists = FileManager.default.fileExists(atPath: file.path(percentEncoded: false))
         entries = exists ? try JSONDecoder.history.decode([Entry].self, from: Data(contentsOf: file)) : []
         localToken = Self.makeToken()
-        try PrivateFile.write(Data(localToken.utf8), to: Self.localTokenFile(in: folder))
+        try PrivateFile.write(Data(localToken.utf8), to: HostAddress.tokenFile(in: folder))
     }
-
-    public static func localTokenFile(in folder: URL) -> URL { folder.appending(path: "local-token") }
 
     public var devices: [PairedDevice] { entries.map(\.device) }
 

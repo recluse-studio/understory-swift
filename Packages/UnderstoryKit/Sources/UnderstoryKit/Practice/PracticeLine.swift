@@ -4,6 +4,7 @@ import Foundation
 public actor PracticeLine: FrameChannel {
     private let service: any ThreadService
     private let name: String
+    private let pairing = PracticePairing()
     private let frames: AsyncStream<Data>
     private let deliver: AsyncStream<Data>.Continuation
     private var conversation: ServiceConversation?
@@ -30,7 +31,11 @@ public actor PracticeLine: FrameChannel {
             self.conversation = conversation
             telling = Task { try await conversation.run() }
         case .request(let number, let request):
-            Task { try? Self.write(.reply(number, await service.perform(request)), to: deliver) }
+            Task {
+                let paired = await pairing.answer(request)
+                let reply = if let paired { paired } else { await service.perform(request) }
+                try? Self.write(.reply(number, reply), to: deliver)
+            }
         case let message: try await conversation?.take(message)
         }
     }

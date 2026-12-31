@@ -4,6 +4,7 @@ import UnderstoryUI
 
 struct AppMenus: Commands {
     @FocusedValue(\.chosenThread) private var chosenThread
+    @FocusedValue(\.connectComputer) private var connectComputer
     @FocusedValue(\.threadActions) private var actions
     @Environment(\.openWindow) private var openWindow
 
@@ -12,7 +13,9 @@ struct AppMenus: Commands {
             Button("New Thread") { chosenThread?.wrappedValue = nil }.keyboardShortcut("n").disabled(
                 chosenThread == nil)
             Button("New Window") { openWindow(id: "main") }.keyboardShortcut("n", modifiers: [.command, .option])
+            Button("Connect a Computer") { connectComputer?() }.disabled(connectComputer == nil)
         }
+        CommandGroup(replacing: .appInfo) { Button("About Understory") { openWindow(id: "about") } }
         CommandGroup(after: .textEditing) {
             Button("Find in Thread") { actions?.find() }.keyboardShortcut("f").disabled(actions == nil)
         }

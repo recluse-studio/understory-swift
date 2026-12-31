@@ -7,7 +7,9 @@ struct ThreadHeader: View {
     let thread: ThreadState
     let computer: ComputerModel
     let ref: ThreadRef
+    let isNarrow: Bool
     let find: () -> Void
+    let showChanges: () -> Void
     let onDelete: () -> Void
 
     private var place: String {
@@ -17,19 +19,31 @@ struct ThreadHeader: View {
     }
 
     var body: some View {
-        HStack(alignment: .center, spacing: PoiseSpacing.gutter) {
+        let layout =
+            isNarrow
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+            : AnyLayout(HStackLayout(spacing: PoiseSpacing.gutter))
+        layout {
             VStack(alignment: .leading, spacing: 2) {
                 Text(thread.title).font(PoiseTypography.sectionTitle).foregroundStyle(Color.poiseBone).lineLimit(1)
                     .accessibilityAddTraits(.isHeader)
                 Text("\(thread.status.word) · \(place)").font(PoiseTypography.label).foregroundStyle(Color.poiseMid)
                     .lineLimit(1).truncationMode(.middle)
             }
-            Spacer(minLength: 0)
-            Button("Find", action: find).buttonStyle(.understory(.quiet)).keyboardShortcut("f")
-                .accessibilityLabel("Find in this thread")
-            ThreadMenu(thread: thread, computer: computer, ref: ref, onDelete: onDelete)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            HStack(spacing: PoiseSpacing.step) {
+                Button("Find", action: find).buttonStyle(.understory(.quiet)).keyboardShortcut("f")
+                    .accessibilityLabel("Find in this thread")
+                Button("Changes", action: showChanges).buttonStyle(.understory(.quiet))
+                    .keyboardShortcut("d", modifiers: [.command, .shift]).accessibilityLabel("Show changed files")
+                ThreadMenu(thread: thread, computer: computer, ref: ref, onDelete: onDelete)
+            }
+            .fixedSize()
+            // Lines the first button's words up with the title.
+            .padding(.leading, isNarrow ? -PoiseSpacing.gutter : 0)
         }
         .padding(.horizontal, PoiseSpacing.wideGutter)
+        .padding(.top, isNarrow ? PoiseSpacing.gutter : 0)
         .frame(minHeight: PoiseSpacing.touch)
     }
 }
