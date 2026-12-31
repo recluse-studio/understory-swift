@@ -63,8 +63,8 @@ struct ThreadMenu: View {
         case .rename:
             title = thread.title
             isRenaming = true
-        case .pin: computer.tell(.pin(ref.thread, !thread.isPinned))
-        case .settle: computer.tell(.settle(ref.thread, !thread.isSettled))
+        case .pin: computer.togglePin(ref.thread)
+        case .settle: computer.toggleSettled(ref.thread)
         case .openWindow: openWindow(value: ref)
         case .openTerminal: TerminalOpener.open(thread.folder)
         case .delete: isDeleting = true

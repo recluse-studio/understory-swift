@@ -34,7 +34,7 @@ struct ThreadSidebar: View {
         }
         .padding(.vertical, PoiseSpacing.gutter)
         .background(Color.poiseShade)
-        .background { shortcuts(groups) }
+        .background { shortcuts }
     }
 
     private var searchField: some View {
@@ -113,18 +113,19 @@ struct ThreadSidebar: View {
     }
 
     /// Moves through the threads and to the search field without a pointer.
-    private func shortcuts(_ groups: ThreadGroups) -> some View {
+    private var shortcuts: some View {
         Group {
             Button("Search Threads") { isSearching = true }.keyboardShortcut("f", modifiers: [.command, .option])
-            Button("Next Thread") { step(1, groups) }.keyboardShortcut(.downArrow, modifiers: [.command, .option])
-            Button("Previous Thread") { step(-1, groups) }.keyboardShortcut(.upArrow, modifiers: [.command, .option])
+            Button("Next Thread") { step(1) }.keyboardShortcut(.downArrow, modifiers: [.command, .option])
+            Button("Previous Thread") { step(-1) }.keyboardShortcut(.upArrow, modifiers: [.command, .option])
         }
         .opacity(0)
         .accessibilityHidden(true)
     }
 
-    private func step(_ direction: Int, _ groups: ThreadGroups) {
-        let refs = groups.inOrder.map(\.ref)
+    /// Reads the threads when pressed. A shortcut can outlive the list it was drawn with.
+    private func step(_ direction: Int) {
+        let refs = ThreadGroups(model.computers, search: search).inOrder.map(\.ref)
         guard !refs.isEmpty else { return }
         let place = selection.flatMap(refs.firstIndex).map { $0 + direction } ?? 0
         if refs.indices.contains(place) { selection = refs[place] }

@@ -61,7 +61,7 @@ struct ThreadView: View {
             ThreadActions(isSettled: thread.isSettled, isWorking: thread.isWorking) {
                 finder.isOpen = true
             } settle: {
-                computer.tell(.settle(ref.thread, !thread.isSettled))
+                computer.toggleSettled(ref.thread)
             } stop: {
                 computer.tell(.stop(ref.thread))
             }

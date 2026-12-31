@@ -89,6 +89,10 @@ public final class ComputerModel: Identifiable {
     /// Does something whose result will show by itself.
     func tell(_ request: HostRequest) { Task { await ask(request) } }
 
+    // These read the thread as it is now, since a shortcut can outlive the view it was drawn with.
+    func toggleSettled(_ id: ThreadID) { if let thread = states[id] { tell(.settle(id, !thread.isSettled)) } }
+    func togglePin(_ id: ThreadID) { if let thread = states[id] { tell(.pin(id, !thread.isPinned)) } }
+
     func readAgents() async { if case .agents(let agents)? = await ask(.readAgents) { self.agents = agents } }
 
     func save(_ settings: HostSettings) async {
