@@ -21,18 +21,7 @@ struct ReplayedAgent {
         variables["REPLAY_HEARD"] = heardFile.path(percentEncoded: false)
         variables["REPLAY_HANGS"] = hangs ? "yes" : nil
         environment = AgentEnvironment(variables)
-        program = try Self.findProgram()
-    }
-
-    /// The stand-in is built beside the tests, a few folders up from their resources.
-    private static func findProgram() throws -> String {
-        var place = Bundle.module.bundleURL
-        for _ in 0..<6 {
-            place.deleteLastPathComponent()
-            let path = place.appending(path: "AgentReplay").path(percentEncoded: false)
-            if FileManager.default.isExecutableFile(atPath: path) { return path }
-        }
-        throw CocoaError(.fileNoSuchFile)
+        program = try BuiltProgram.find("AgentReplay")
     }
 
     func remove() { try? FileManager.default.removeItem(at: folder) }

@@ -15,7 +15,7 @@ Written 30 December 2026 against Understory `96ee2647067`. Scope comes from [Den
 | 5 | Agents | Codex, Antigravity and OpenCode run the same turn | Done, 30 December 2026. Four agents tell one story; Codex declares it cannot wait on questions; real programs accepted every message |
 | 6 | Work | Each thread has its own folder, its changes and Undo | Done, 30 December 2026. Every byte restored; project files, index and branches unchanged; undo refuses when a file changed later |
 | 7 | Work | Six threads run together and only the waiting one asks | Done, 30 December 2026. Six threads end as expected; queue in order; one answer wins; 8 notices for 8 requests; nothing sent twice after a restart |
-| 8 | Work | The host runs by itself on Mac and Linux | Not started |
+| 8 | Work | The host runs by itself on Mac and Linux | Done, 30 December 2026. Same printed thread on Mac and Linux; a second host is refused by process number; nothing left running; static ARM64 and x86-64 Linux programs built |
 | 9 | App | A thread can be run start to finish in the Mac app | Not started |
 | 10 | App | Changes, settings, pairing and first run are finished | Not started |
 | 11 | App | Signed builds run on Mac, iPhone, iPad and Linux | Not started |
@@ -200,7 +200,7 @@ Subtasks
 6. Build Linux for x86-64 and ARM64 in Swift's official container with the matching static SDK. Check NIO against it first. If it does not link, use the container's normal build with a static Swift library.
 7. Make the container machine for this stage and remove it after. Keep the build under `Release/`.
 
-Files: `Sources/understory/{UnderstoryCommand,ServeCommand,ThreadCommands,DeviceCommands,BackgroundCommands,PracticeCommand}.swift`, `UnderstoryHost/Serving/{HostLifetime,HostLock,BackgroundItem,AwakeWhileWorking,HostDoctor}.swift`
+Files: `Sources/understory/{UnderstoryCommand,CommandWords,HostClient,ServeCommand,ThreadCommands,ThreadPrinter,DeviceCommands,BackgroundCommands}.swift`, `UnderstoryHost/Workspace/GitWorkspace.swift`, `UnderstoryKit/Connection/QRCode.swift`, `UnderstoryHost/Serving/{HostLifetime,HostLock,BackgroundItem,AwakeWhileWorking,HostDoctor}.swift`
 
 ---
 

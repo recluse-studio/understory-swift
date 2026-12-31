@@ -11,7 +11,7 @@ struct AgentReplay {
     static func main() throws {
         let environment = ProcessInfo.processInfo.environment
         guard let recording = environment["REPLAY_RECORDING"], let heard = environment["REPLAY_HEARD"] else { exit(2) }
-        FileManager.default.createFile(atPath: heard, contents: nil)
+        _ = FileManager.default.createFile(atPath: heard, contents: nil)
         guard let file = FileHandle(forWritingAtPath: heard) else { exit(2) }
         var replay = AgentReplay(heard: file)
         if environment["REPLAY_HANGS"] != nil { try replay.startHelper() }
@@ -36,8 +36,7 @@ struct AgentReplay {
             guard var message = Self.fields(text) else { continue }
             if line.first == "<" {
                 if let id = Self.answeredID(message), let real = ids["\(id)"] { Self.setAnsweredID(&message, real) }
-                print(String(decoding: try JSONSerialization.data(withJSONObject: message), as: UTF8.self))
-                fflush(stdout)
+                FileHandle.standardOutput.write(try JSONSerialization.data(withJSONObject: message) + Data("\n".utf8))
                 if hangsAtFirstRequest, Self.isRequest(message) { while true { sleep(1) } }
             } else {
                 guard let said = readLine(), let real = Self.fields(said) else { exit(0) }

@@ -7,7 +7,10 @@ public struct PracticeHost: Sendable {
     private static let project = Project(folder: PracticeWorkspace.folder, name: "Harbour")
 
     /// Starts a pretend host in a temporary folder.
-    public init(folder: URL, pace: Duration = .zero, clock: HeldClock = HeldClock()) async throws {
+    public init(
+        folder: URL, pace: Duration = .zero, clock: HeldClock = HeldClock(),
+        settingsChanged: @escaping @Sendable (HostSettings) async -> Void = { _ in }
+    ) async throws {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let list = folder.appending(path: "projects.json")
         try JSONEncoder.history.encode([Self.project]).write(to: list)
@@ -16,7 +19,7 @@ public struct PracticeHost: Sendable {
         supervisor = try await ThreadSupervisor(
             .init(
                 folder: folder, workspace: PracticeWorkspace(), agents: { $0 == agent.id ? agent : nil },
-                reports: { [agent.report] }, now: { clock.now }))
+                reports: { [agent.report] }, now: { clock.now }), settingsChanged: settingsChanged)
         var settings = HostSettings()
         settings.newThread = AgentChoice(agent: agent.id)
         try await supervisor.settings.save(settings)

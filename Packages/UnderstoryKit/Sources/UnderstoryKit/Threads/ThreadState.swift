@@ -41,6 +41,13 @@ public struct ThreadState: Codable, Sendable, Equatable, Identifiable {
         changedAt = event.time
     }
 
+    /// Rebuilds a thread from its events. Nil when the first is missing.
+    public init?(replaying events: [ThreadEvent]) {
+        guard let first = events.first, var state = ThreadState(first) else { return nil }
+        for event in events.dropFirst() { state.apply(event) }
+        self = state
+    }
+
     public var requests: [PendingRequest] {
         items.compactMap { if case .request(let request, nil) = $0.content { request } else { nil } }
     }
