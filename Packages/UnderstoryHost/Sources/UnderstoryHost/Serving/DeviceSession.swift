@@ -10,8 +10,7 @@ actor DeviceSession {
     private let host: HostAccess
     private let limit: FrameSizeLimit
     private let outbound: Outbound
-    private var backlog = EventBacklog()
-    private var held: [ThreadID: [ThreadEvent]] = [:]
+    private let conversation: ServiceConversation
     private(set) var holder: PairedDevices.Holder?
 
     init(service: any ThreadService, host: HostAccess, limit: FrameSizeLimit, outbound: Outbound) {
@@ -19,6 +18,7 @@ actor DeviceSession {
         self.host = host
         self.limit = limit
         self.outbound = outbound
+        conversation = ServiceConversation(service) { try await Self.send($0, to: outbound) }
     }
 
     /// Runs until the device leaves. Throws when it says something it should not.
@@ -32,14 +32,11 @@ actor DeviceSession {
                     else { return }
                     await onWelcome()
                     limit.bytes = FrameLimit.bytes
-                    let updates = await service.updates()
-                    let (threads, projects) = await service.overview()
-                    try await send(.overview(threads, projects))
-                    group.addTask { for await update in updates { try await self.pass(update) } }
+                    group.addTask { try await self.conversation.run() }
                 } else if case .request(let number, let request) = message {
                     group.addTask { try await self.send(.reply(number, self.perform(request))) }
                 } else {
-                    try await take(message)
+                    try await conversation.take(message)
                 }
             }
         }
@@ -75,40 +72,11 @@ actor DeviceSession {
         return await service.perform(request)
     }
 
-    private func take(_ message: DeviceMessage) async throws {
-        switch message {
-        case .follow(let thread, let sequence):
-            // New events are held while the missed ones are read, so none is lost or out of order.
-            held[thread] = []
-            let missed = (try? await service.events(of: thread, after: sequence)) ?? []
-            backlog.follow(thread, after: sequence)
-            let new = backlog.take(missed + (held.removeValue(forKey: thread) ?? []))
-            for start in stride(from: 0, to: new.count, by: 500) {
-                try await send(.events(Array(new[start..<min(start + 500, new.count)])))
-            }
-        case .unfollow(let thread): backlog.unfollow(thread)
-        case .hello, .request: throw ConnectionError.closed
-        }
-    }
-
-    private func pass(_ update: ServiceUpdate) async throws {
-        switch update {
-        case .event(let event):
-            if held[event.thread] != nil {
-                held[event.thread]?.append(event)
-                return
-            }
-            let new = backlog.take([event])
-            if !new.isEmpty { try await send(.events(new)) }
-        case .summary(let summary): try await send(.summary(summary))
-        case .removed(let thread): try await send(.removed(thread))
-        case .projects:
-            let (threads, projects) = await service.overview()
-            try await send(.overview(threads, projects))
-        }
-    }
-
     private func send(_ message: HostMessage) async throws {
+        try await Self.send(message, to: outbound)
+    }
+
+    private static func send(_ message: HostMessage, to outbound: Outbound) async throws {
         try await outbound.write(ByteBuffer(bytes: JSONEncoder.history.encode(message)))
     }
 }

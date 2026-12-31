@@ -1,0 +1,95 @@
+// Starts a thread: which project, where it works, and what the agent should do.
+import PoiseKit
+import SwiftUI
+import UnderstoryKit
+
+struct NewThreadView: View {
+    let model: HostModel
+    let onStart: (ThreadRef) -> Void
+    @State private var computerID: UUID?
+    @State private var projectID: Project.ID?
+    @State private var usesWorktree: Bool?
+    @State private var choice: AgentChoice?
+    @State private var isAddingProject = false
+
+    private var computer: ComputerModel? { model.computer(computerID) ?? model.computers.first }
+
+    var body: some View {
+        VStack(spacing: PoiseSpacing.wideGutter) {
+            Spacer(minLength: 0)
+            if let computer { form(computer) }
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: ThreadView.readingWidth)
+        .padding(PoiseSpacing.wideGutter)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.poiseGround)
+        .sheet(isPresented: $isAddingProject) {
+            if let computer { AddProjectView(computer: computer) { projectID = $0 } }
+        }
+    }
+
+    private func project(_ computer: ComputerModel) -> Project? {
+        computer.projects.first { $0.id == projectID } ?? computer.projects.first
+    }
+
+    private func form(_ computer: ComputerModel) -> some View {
+        VStack(alignment: .leading, spacing: PoiseSpacing.gutter) {
+            Text("What should the agent do?").font(PoiseTypography.title).foregroundStyle(Color.poiseBone)
+                .accessibilityAddTraits(.isHeader)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: PoiseSpacing.step * 2) { places(computer) }
+                VStack(alignment: .leading, spacing: PoiseSpacing.step * 2) { places(computer) }
+            }
+            if let project = project(computer) {
+                MessageBox(
+                    draft: .newThread, drafts: model.drafts, computer: computer,
+                    choice: Binding {
+                        choice ?? computer.settings.newThread
+                    } set: {
+                        choice = $0
+                    }
+                ) { message, _ in await start(message, project, computer) }
+            } else if computer.isConnected {
+                Text("Add a project folder first. Agents work inside it.")
+                    .font(PoiseTypography.reading).foregroundStyle(Color.poiseMid)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func places(_ computer: ComputerModel) -> some View {
+        if model.computers.count > 1 {
+            PoiseMenu(
+                computer.name,
+                items: model.computers.map { other in
+                    PoiseMenuItem(id: other.id.uuidString, title: other.name) { computerID = other.id }
+                })
+        }
+        if let project = project(computer) {
+            let recent = computer.projects.prefix(PoiseMenuContract.maxItems)
+            PoiseMenu(
+                "Project: \(project.name)",
+                items: recent.map { other in PoiseMenuItem(id: other.id, title: other.name) { projectID = other.id } })
+            let isWorktree = usesWorktree ?? computer.settings.usesWorktree
+            PoiseMenu(
+                isWorktree ? "Works in: its own copy" : "Works in: the project folder",
+                items: [
+                    PoiseMenuItem(title: "Its own copy") { usesWorktree = true },
+                    PoiseMenuItem(title: "The project folder") { usesWorktree = false },
+                ])
+        }
+        Button("Add Project") { isAddingProject = true }
+            .buttonStyle(.understory(computer.projects.isEmpty ? .primary : .quiet))
+            .disabled(!computer.isConnected)
+    }
+
+    private func start(_ message: ThreadMessage, _ project: Project, _ computer: ComputerModel) async -> Bool {
+        let new = NewThread(
+            project: project.id, message: message, choice: choice ?? computer.settings.newThread,
+            usesWorktree: usesWorktree ?? computer.settings.usesWorktree)
+        guard case .started(let thread)? = await computer.ask(.start(new)) else { return false }
+        onStart(ThreadRef(computer: computer.id, thread: thread))
+        return true
+    }
+}

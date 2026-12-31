@@ -18,6 +18,8 @@ struct ProtocolEvents {
             lastReply = id
             return [.reply(isNew ? "\n\n" + text : text)]
         case "tool_call", "tool_call_update": return step(update)
+        case "available_commands_update":
+            return [.commands(update["availableCommands"].list.compactMap(\.["name"].string))]
         default: return []
         }
     }

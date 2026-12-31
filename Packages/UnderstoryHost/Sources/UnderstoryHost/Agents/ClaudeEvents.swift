@@ -34,8 +34,9 @@ struct ClaudeEvents {
 
     private func begun(_ message: JSONValue) -> [AgentEvent] {
         guard message["subtype"].string == "init" else { return [] }
+        let commands = message["slash_commands"].list.compactMap(\.string)
         return [
-            message["session_id"].string.map { .session($0) },
+            commands.isEmpty ? nil : .commands(commands), message["session_id"].string.map { .session($0) },
             message["permissionMode"].string.flatMap(ClaudeWire.permission).map { .permission($0) },
         ].compactMap(\.self)
     }

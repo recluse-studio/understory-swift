@@ -120,6 +120,7 @@ public actor ThreadSupervisor: ThreadService {
             return .lines(try await workspace.lines(of: path, in: thread(id), range, ignoringSpace: ignoringSpace))
         case .readFile(let id, let path): return .file(try await workspace.read(path, in: thread(id).folder))
         case .findFiles(let id, let letters): return .names(try await workspace.find(letters, in: thread(id).folder))
+        case .readCommands(let id): return .names(try await runner(id).commands)
         case .addImage(let data, let ending): return .names([try await workspace.addImage(data, ending: ending)])
         case .readImage(let name): return .file(try Data(contentsOf: workspace.image(name)))
         default: return .failed("This computer runs an older Understory. Update it.")

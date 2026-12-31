@@ -34,6 +34,8 @@ public enum HostRequest: Codable, Sendable, Equatable {
     case readLines(ThreadID, ChangeRange, path: String, ignoringSpace: Bool)
     case readFile(ThreadID, path: String)
     case findFiles(ThreadID, letters: String)
+    /// The agent's own commands, once it has said what they are.
+    case readCommands(ThreadID)
     /// Saves a picture on the host and replies with the name a message uses for it.
     case addImage(Data, ending: String)
     case readImage(String)

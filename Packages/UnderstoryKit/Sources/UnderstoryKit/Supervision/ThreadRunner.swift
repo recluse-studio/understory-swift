@@ -20,6 +20,7 @@ actor ThreadRunner {
     private var joiner = ReplyJoiner()
     private var flush: Task<Void, Never>?
     private var answering: Set<String> = []
+    private(set) var commands: [String] = []
 
     init(
         _ id: ThreadID, log: ThreadLog, workspace: any ThreadWorkspace, now: @escaping @Sendable () -> Date,
@@ -176,9 +177,10 @@ actor ThreadRunner {
 
     private func take(_ event: AgentEvent) async throws {
         if case .reply(let text) = event { return try await join(text) }
+        if case .commands(let names) = event { return commands = names }
         try await saveReply()
         switch event {
-        case .reply: break
+        case .reply, .commands: break
         case .session(let name): try await record(.sessionNamed(name), if: await log.thread(id)?.session != name)
         case .permission(let real):
             guard var choice = await log.thread(id)?.choice, choice.permission != real else { return }

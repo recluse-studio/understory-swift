@@ -10,5 +10,7 @@ public enum AgentEvent: Sendable, Equatable {
     case asked(PendingRequest)
     /// The agent no longer needs an answer.
     case withdrew(request: String)
+    /// The words a message may begin with after a slash.
+    case commands([String])
     case ended(TurnEnding)
 }
