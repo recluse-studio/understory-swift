@@ -8,7 +8,7 @@ Written 30 December 2026 against Understory `96ee2647067`. Scope comes from [Den
 
 | Stage | Group | Result | State |
 |---|---|---|---|
-| 1 | Foundation | The packages exist and the code standard enforces itself | Not started |
+| 1 | Foundation | The packages exist and the code standard enforces itself | Done, 30 December 2026. All five packages build; 0 breaks; seven kinds of bad file rejected |
 | 2 | Foundation | A thread survives a crash | Not started |
 | 3 | Foundation | A paired device follows a thread; a stranger cannot | Not started |
 | 4 | Agents | Claude Code runs a turn | Not started |

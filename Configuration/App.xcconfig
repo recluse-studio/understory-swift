@@ -1,0 +1,27 @@
+// Build settings for the one app target on Mac, iPhone and iPad.
+PRODUCT_NAME = Understory
+PRODUCT_BUNDLE_IDENTIFIER = studio.recluse.understory
+MARKETING_VERSION = 1.0
+CURRENT_PROJECT_VERSION = 1
+SUPPORTED_PLATFORMS = macosx iphoneos
+SDKROOT = auto
+ARCHS = arm64
+TARGETED_DEVICE_FAMILY = 1,2
+MACOSX_DEPLOYMENT_TARGET = 27.0
+IPHONEOS_DEPLOYMENT_TARGET = 27.0
+SWIFT_VERSION = 6.0
+SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor
+INFOPLIST_FILE = Configuration/Info.plist
+GENERATE_INFOPLIST_FILE = YES
+INFOPLIST_KEY_LSApplicationCategoryType = public.app-category.developer-tools
+INFOPLIST_KEY_UILaunchScreen_Generation = YES
+INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+INFOPLIST_KEY_NSCameraUsageDescription = Scans the pairing code shown by your computer.
+INFOPLIST_KEY_NSLocalNetworkUsageDescription = Connects to the computer that runs your agents.
+ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon
+CODE_SIGN_ENTITLEMENTS[sdk=macosx*] = Configuration/Mac.entitlements
+CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*] = Configuration/Phone.entitlements
+ENABLE_HARDENED_RUNTIME = YES
+ENABLE_USER_SCRIPT_SANDBOXING = YES
+ALWAYS_SEARCH_USER_PATHS = NO
