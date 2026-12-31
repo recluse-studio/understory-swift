@@ -1,0 +1,157 @@
+Area today	Setting today	Decision	In the Swift app
+About	app-version	Beside the work	About window
+About	cli-command	Beside the work	understory install, from the Terminal
+About	open-source-licenses	Beside the work	About window
+About	usage-data	Fixed default	No choice to make
+About	welcome-page	Beside the work	Settings, How it works
+Sharing	connections-environment	Setting	Devices: Paired devices
+Sharing	environment-icon	Beside the work	Computer name in the thread row
+Sharing	mcp-url	Gone	Its feature is cut or folded; see Features.tsv
+Sharing	network-access	Setting	Devices: Allow other devices
+Sharing	preview-tunnel	Gone	Its feature is cut or folded; see Features.tsv
+Sharing	tailscale-https	Fixed default	No choice to make
+Appearance	chat-width	Fixed default	No choice to make
+Appearance	code-font	Fixed default	No choice to make
+Appearance	color-scheme	System	macOS and iOS own it
+Appearance	composer-context	Beside the work	Always shown in the message box
+Appearance	effort-display	Fixed default	No choice to make
+Appearance	environment-identification	Beside the work	Computer name in the thread row
+Appearance	font-smoothing	System	macOS and iOS own it
+Appearance	html-preview-width	Gone	Its feature is cut or folded; see Features.tsv
+Appearance	interface-font	Fixed default	No choice to make
+Appearance	math-rendering	Fixed default	No choice to make
+Appearance	panel-animations	Fixed default	No choice to make
+Appearance	prompt-font	Fixed default	No choice to make
+Appearance	separate-fonts	Fixed default	No choice to make
+Appearance	sidebar-row-layout	Fixed default	No choice to make
+Appearance	terminal-font	Fixed default	No choice to make
+Appearance	thread-details-items	Fixed default	No choice to make
+Appearance	word-wrap	Fixed default	No choice to make
+Archive	archive	Beside the work	Sidebar: Settled
+Browser	agent-browser-access	Gone	Its feature is cut or folded; see Features.tsv
+Browser	browser-auto-show-floating-preview	Gone	Its feature is cut or folded; see Features.tsv
+Browser	browser-default-appearance	Gone	Its feature is cut or folded; see Features.tsv
+Browser	browser-default-profile	Gone	Its feature is cut or folded; see Features.tsv
+Browser	browser-default-viewport	Gone	Its feature is cut or folded; see Features.tsv
+Browser	browser-default-zoom	System	macOS and iOS own it
+Browser	browser-link-target	System	macOS and iOS own it
+Browser	browser-profiles	Gone	Its feature is cut or folded; see Features.tsv
+Browser	browser-recording-frame-rate	Gone	Its feature is cut or folded; see Features.tsv
+Browser	browser-recording-key-presses	Gone	Its feature is cut or folded; see Features.tsv
+Browser	browser-recording-mouse-presses	Gone	Its feature is cut or folded; see Features.tsv
+Browser	browser-search-engine	System	macOS and iOS own it
+Chat	composer-rich-text	Fixed default	No choice to make
+Chat	follow-up-behavior	Beside the work	Message box: Send now
+Chat	screen-reader-announcements	System	macOS and iOS own it
+Chat	screen-reader-window-title	Fixed default	No choice to make
+Chat	send-shortcut	System	macOS and iOS own it
+Chat	side-thread-open-target	Fixed default	No choice to make
+Chat	skills-in-slash-menu	Gone	Its feature is cut or folded; see Features.tsv
+Chat	tool-call-visibility	Beside the work	Thread: activity line opens in place
+Environments	linked-environments	Gone	Its feature is cut or folded; see Features.tsv
+Environments	load-balancing	Gone	Its feature is cut or folded; see Features.tsv
+Environments	local-environment	Fixed default	No choice to make
+Environments	remote-environments	Setting	Devices: Pair a device
+Devices	agent-device-access	Gone	Its feature is cut or folded; see Features.tsv
+Devices	device-hub	Gone	Its feature is cut or folded; see Features.tsv
+Devices	device-platform-support	Gone	Its feature is cut or folded; see Features.tsv
+Devices	device-sources	Gone	Its feature is cut or folded; see Features.tsv
+Diagnostics	telemetry-export	Gone	Its feature is cut or folded; see Features.tsv
+Diffs	default-diff-file-state	Beside the work	Small files open, large ones folded
+Diffs	diff-color-scheme	Fixed default	No choice to make
+Diffs	diff-layout	Fixed default	No choice to make
+Diffs	hide-whitespace-changes	Beside the work	Changes panel
+Diffs	proactive-panels	Fixed default	No choice to make
+General	archive-confirmation	Beside the work	Undo
+General	delete-confirmation	Beside the work	Always confirmed
+General	in-app-notifications	Fixed default	No choice to make
+General	navigation-entries	Fixed default	No choice to make
+General	project-grouping	Fixed default	No choice to make
+General	project-order	Beside the work	Sidebar order
+General	quit-confirmation	System	macOS and iOS own it
+General	terminal-close-confirmation	Gone	Its feature is cut or folded; see Features.tsv
+General	thread-notifications	Setting	Attention: Notify when a thread needs me
+General	time-format	System	macOS and iOS own it
+General	unpin-confirmation	Beside the work	Undo
+General	working-shelf	Fixed default	No choice to make
+Keyboard	keybindings	System	macOS and iOS own it
+Labs	agent-feedback	Gone	Its feature is cut or folded; see Features.tsv
+Labs	boring-sidebar	Fixed default	No choice to make
+Labs	boring-sidebar-multiline	Fixed default	No choice to make
+Labs	linked-environments-beta	Gone	Its feature is cut or folded; see Features.tsv
+Labs	mcp-gateway-beta	Gone	Its feature is cut or folded; see Features.tsv
+Labs	prompt-suggestions-beta	Gone	Its feature is cut or folded; see Features.tsv
+Labs	simlock-hosts	Gone	Its feature is cut or folded; see Features.tsv
+Labs	workflow-skipped-runs	Gone	Its feature is cut or folded; see Features.tsv
+Labs	workflows-beta	Gone	Its feature is cut or folded; see Features.tsv
+Labs	worktree-fast-checkout	Fixed default	No choice to make
+Maintenance	background-activity	Fixed default	No choice to make
+Maintenance	continue-threads-after-server-update	Fixed default	No choice to make
+Maintenance	diagnostics	Beside the work	understory doctor
+Maintenance	git-fetch-interval	Fixed default	No choice to make
+Maintenance	keep-awake-while-agents-work	Setting	Attention: Keep this Mac awake while agents work
+Maintenance	provider-update-checks	Gone	Its feature is cut or folded; see Features.tsv
+Maintenance	storage-artifacts	Gone	Its feature is cut or folded; see Features.tsv
+Maintenance	storage-delete-now	Gone	Its feature is cut or folded; see Features.tsv
+Projects	project-actions	Beside the work	The setup file in the project
+Projects	project-overview	Beside the work	Sidebar project heading
+Projects	project-repositories	Gone	Its feature is cut or folded; see Features.tsv
+Providers	compact-idle-threads	Gone	Its feature is cut or folded; see Features.tsv
+Providers	provider-health-check-interval	Fixed default	No choice to make
+Providers	providers	Beside the work	New thread, agent list with install and sign-in commands
+Providers	text-generators	Gone	Its feature is cut or folded; see Features.tsv
+Providers	usage-providers	Gone	Its feature is cut or folded; see Features.tsv
+Scheduled tasks	scheduled-tasks	Gone	Its feature is cut or folded; see Features.tsv
+Secrets	secret-providers	Gone	Its feature is cut or folded; see Features.tsv
+Secrets	secret-providers-add	Gone	Its feature is cut or folded; see Features.tsv
+SnapShots	snap-shot-accessibility	Gone	Its feature is cut or folded; see Features.tsv
+SnapShots	snap-shot-animations	Gone	Its feature is cut or folded; see Features.tsv
+SnapShots	snap-shot-enabled	Gone	Its feature is cut or folded; see Features.tsv
+SnapShots	snap-shot-flash	Gone	Its feature is cut or folded; see Features.tsv
+SnapShots	snap-shot-shortcut	Gone	Its feature is cut or folded; see Features.tsv
+SnapShots	snap-shot-sound	Gone	Its feature is cut or folded; see Features.tsv
+Source control	automatic-pull	Fixed default	No choice to make
+Source control	follow-change-request-templates	Gone	Its feature is cut or folded; see Features.tsv
+Source control	issue-trackers	Gone	Its feature is cut or folded; see Features.tsv
+Source control	source-control	Gone	Its feature is cut or folded; see Features.tsv
+Source control	source-control-writer-model	Gone	Its feature is cut or folded; see Features.tsv
+Source control	source-control-writing-style	Gone	Its feature is cut or folded; see Features.tsv
+Threads	add-project-starts-in	Beside the work	System folder picker
+Threads	auto-resume-limited-threads	Gone	Its feature is cut or folded; see Features.tsv
+Threads	auto-settle-inactive-threads	Setting	Attention: Settle finished threads after
+Threads	days-before-auto-settle	Setting	Attention: Settle finished threads after
+Threads	default-model	Setting	New threads: Agent
+Threads	default-permissions	Setting	New threads: Permission
+Threads	fallback-model	Gone	Its feature is cut or folded; see Features.tsv
+Threads	ghq-clone-layout	Gone	Its feature is cut or folded; see Features.tsv
+Threads	new-threads	Setting	New threads: Work in
+Threads	project-defaults	Fixed default	No choice to make
+Threads	response-streaming	Fixed default	No choice to make
+Threads	snooze-limited-threads	Gone	Its feature is cut or folded; see Features.tsv
+Threads	snooze-options	Gone	Its feature is cut or folded; see Features.tsv
+Threads	text-generation-model	Gone	Its feature is cut or folded; see Features.tsv
+Threads	thread-title-instructions	Fixed default	No choice to make
+Tools	mcp-servers	Gone	Its feature is cut or folded; see Features.tsv
+Voice	dictation-shortcut-mode	System	macOS and iOS own it
+Voice	microphone-test	System	macOS and iOS own it
+Voice	read-aloud	System	macOS and iOS own it
+Voice	remove-filler-words	System	macOS and iOS own it
+Voice	speech-correction-word	System	macOS and iOS own it
+Voice	speech-dictionary	System	macOS and iOS own it
+Voice	speech-hardware	System	macOS and iOS own it
+Voice	speech-language	System	macOS and iOS own it
+Voice	speech-models	System	macOS and iOS own it
+Voice	speech-post-processing	System	macOS and iOS own it
+Voice	speech-post-processing-model	System	macOS and iOS own it
+Voice	speech-project-dictionary	System	macOS and iOS own it
+Voice	speech-silence-filtering	System	macOS and iOS own it
+Voice	speech-streaming	System	macOS and iOS own it
+Voice	transcription-test	System	macOS and iOS own it
+Voice	voice-microphone	System	macOS and iOS own it
+Voice	voice-transcription-destination	System	macOS and iOS own it
+Worktrees	start-from-origin	Beside the work	New thread names its starting branch
+Worktrees	storage-worktree-keep-when	Beside the work	Delete thread refuses while work is uncommitted
+Worktrees	storage-worktrees	Beside the work	Delete thread names the worktree it removes
+Worktrees	storage-worktrees-location	Fixed default	No choice to make
+Worktrees	worktree-branch-naming	Beside the work	New thread shows the branch name
+Worktrees	worktree-submodules	Fixed default	No choice to make

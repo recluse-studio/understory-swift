@@ -1,0 +1,98 @@
+Number	Feature	Size today	Decision	In the Swift app	Stage
+1	Mobile Nitro trial	146k lines	Cut	A second copy of the phone app	
+2	Mobile app (React Native)	438k lines + 45 MB	Keep	One native iPhone and iPad app from the same views as the Mac app	11
+3	Desktop app (Electron)	54k lines	Keep	One native Mac app	9
+4	Marketing website	7.8k lines	Retired earlier	Removed from the current app in December 2026	
+5	Docs site package	66 lines	Retired earlier	Removed from the current app in December 2026	
+6	Hosted web app mode	2k lines	Retired earlier	Removed from the current app in December 2026	
+7	Connect Relay worker	20k lines	Retired earlier	Removed from the current app in December 2026	
+8	Remote CI build cache worker	4k lines	Retired earlier	Removed from the current app in December 2026	
+9	Claude Code	20k lines	Keep	Runs through its own command line in streaming mode	4
+10	OpenAI Codex	73k lines	Keep	Runs through its app server	5
+11	Antigravity	3.7k lines	Keep	Runs through the Agent Client Protocol	5
+12	OpenCode	18k lines	Keep	Runs through the same Agent Client Protocol code as Antigravity	5
+13	Cursor CLI	11k lines	Cut	Not installed here; a separate protocol and SDK	
+14	Pi	8.1k lines	Cut	Not installed here; a separate protocol	
+15	Muse Code	4.8k lines	Cut	Not installed here; enforces only two of the permission choices	
+16	fx	1.9k lines	Retired earlier	Removed from the current app in December 2026	
+17	Kiro	1.5k lines	Retired earlier	Removed from the current app in December 2026	
+18	ACP & ACP Registry	54k lines	Retired earlier	Removed from the current app in December 2026	
+19	Replay (dev test provider)	1.5k lines	Retired earlier	Removed from the current app in December 2026	
+20	GitHub integration	20k lines	Fold	Open on GitHub opens the browser; agents use gh themselves	10
+21	GitLab integration	9.5k lines	Retired earlier	Removed from the current app in December 2026	
+22	Azure DevOps integration	6k lines	Retired earlier	Removed from the current app in December 2026	
+23	Forgejo / Gitea integration	4.2k lines	Retired earlier	Removed from the current app in December 2026	
+24	TanStack Source integration	3.8k lines	Retired earlier	Removed from the current app in December 2026	
+25	Bitbucket integration	3.8k lines	Retired earlier	Removed from the current app in December 2026	
+26	GitCafe integration	3.7k lines	Retired earlier	Removed from the current app in December 2026	
+27	Cursor Origin integration	2.5k lines	Cut	Browser and git cover it	
+28	Issues workbench	11k lines	Cut	The issue tracker's own app and the agents' own tools cover it	
+29	Linear integration	7.4k lines	Cut	Same as Issues	
+30	Jira integration	1.6k lines	Retired earlier	Removed from the current app in December 2026	
+31	1Password secret provider	0.4k lines	Cut	Secrets stay in the agents' and the system's own stores	
+32	Connect Cloud & Clerk accounts	23k lines	Retired earlier	Removed from the current app in December 2026	
+33	Peer Links, Environments Map & Thread Handoff	11k lines	Fold	The sidebar lists threads from every paired computer; no map, no handoff	9
+34	Guest read-only share links	2.6k lines	Retired earlier	Removed from the current app in December 2026	
+35	SSH remote server launcher	4.9k lines	Cut	Install the host there and pair it; no SSH launcher	
+36	Tailscale auto-discovery	1.1k lines	Fold	The pairing code carries the Tailscale address when there is one	3
+37	WSL backend (Windows)	1.9k lines	Retired earlier	Removed from the current app in December 2026	
+38	Prompt links	2.3k lines	Retired earlier	Removed from the current app in December 2026	
+39	Pull Requests workbench	61k lines	Retired earlier	Removed from the current app in December 2026	
+40	Diff & Code Review panel	28k lines	Keep	Changed files and lines for the thread, read only, in one panel	6, 10
+41	Built-in Terminal (Ghostty)	38k lines + 34 MB	Fold	Open in Terminal, at the thread's folder	10
+42	Embedded Browser Preview	42k lines	Fold	Links open in your own browser	9
+43	Browser Preview: Cookie & password import	2.3k lines	Cut	Goes with the built-in browser	
+44	Browser Preview: Virtual passkeys	0.6k lines	Cut	Goes with the built-in browser	
+45	Device Streaming (iOS/Android simulators)	21k lines + 11.5 MB	Cut	Drew's rule: no simulators; Glassport shows real devices	
+46	Desktop Snap-shot screen capture	12k lines	Fold	Paste or drop a macOS screenshot into the message box	9
+47	File Browser & in-app Code Editor	18k lines	Fold	Quick Look shows a file; Open in Editor edits it	10
+48	Side Chat & Linked Thread pane	0.8k lines	Fold	A thread opens in its own Mac window	9
+49	Usage & Cost Analytics	16k lines	Fold	One line appears when an agent reports that a limit has stopped the thread	7
+50	Git Worktrees, Task Folders & Setup Scripts	10k lines	Keep	Each new thread can work in its own worktree, with one setup file	6
+51	Inline HTML Render (agent widgets)	1.8k lines	Cut	Replies are text; an HTML file opens in the browser	
+52	Office documents viewer (Word, Excel, PowerPoint, ODF)	9.8k lines	Fold	Quick Look already shows Office files	10
+53	EPUB e-book reader & narration	1.8k lines	Retired earlier	Removed from the current app in December 2026	
+54	PDF viewer	1k lines	Fold	Quick Look already shows PDFs	10
+55	Disk image / ISO viewer	0.7k lines	Cut	Opens in Finder	
+56	Binary / Hex & SQLite viewer	1k lines	Cut	Opens in its own app	
+57	Jupyter Notebook viewer	0.3k lines	Retired earlier	Removed from the current app in December 2026	
+58	Font viewer	0.1k lines	Fold	Quick Look already shows fonts	10
+59	Audio player & HEIC/TIFF decoder	0.6k lines	Fold	Quick Look already plays audio and shows HEIC and TIFF	10
+60	Virtual CSV table & Large-text worker	1.7k lines	Fold	Quick Look already shows CSV and long text	10
+61	Workflows (multi-step agent pipelines)	20k lines	Cut	Off by default today; a second product inside this one	
+62	Scheduled Tasks & Webhooks	6.2k lines	Cut	The system scheduler can call the understory command	
+63	Understory MCP Server & Upstream MCP Gateway	23k lines	Fold	Outside agents use the understory command; each agent keeps its own MCP setup	8
+64	MCP Apps (interactive tool iframes)	2.4k lines	Cut	Goes with the MCP gateway	
+65	Provider CLI auto-installer & updater	4k lines	Fold	A missing agent shows its install and sign-in command to copy	10
+66	Agent Session Scanner & Importer	3.6k lines	Cut	Agents can already resume their own sessions	
+67	Voice Dictation (Speech-to-Text)	16k lines	Fold	System dictation works in the message box	9
+68	Read-Aloud (Text-to-Speech)	4.3k lines	Fold	System speech reads any selected text	9
+69	Mobile native voice modules	5.9k lines	Cut	Goes with voice; system dictation is on the phone too	
+70	Turn Checkpoints & Rollback	3.5k lines	Keep	Undo turn puts files back as they were before that turn	6
+71	Context Handoff & Idle Compaction	1k lines	Cut	Typing /compact still reaches the agent	
+72	Thread Forking	0.2k lines	Cut	Start another thread	
+73	Multi-Model Simultaneous Send	0.3k lines	Cut	Start another thread	
+74	Composer Draft Stash	1.4k lines	Cut	The unsent draft is always kept	
+75	Queued Runs & Held Send	1.6k lines	Keep	A message sent during a turn waits its turn; Send now steers	7
+76	Settle & Snooze	2.8k lines	Keep	Settle puts finished threads away. Snooze is cut; new activity reopens a thread	7
+77	Saved Sidebar Views	0.8k lines	Cut	One sidebar order, with search	
+78	Timeline Minimap	0.6k lines	Cut	The scroll bar is enough	
+79	Custom Find-in-Thread (`Cmd+F`)	3.2k lines	Fold	The system find bar searches the open thread	9
+80	Assistant Citations & Selection Toolbar	2.2k lines	Fold	Quote puts a reply passage or changed line into the message box	10
+81	Mermaid Diagrams & KaTeX Math	0.8k lines	Cut	Shows as readable source text	
+82	Markdown Image Galleries	0.9k lines	Fold	Quick Look steps through the images in a reply	10
+83	Subagent Bar & Proposed Plan Cards	1.1k lines	Fold	A plan is one more thing to approve; a subagent is one line of activity	7
+84	Upstream Bug Triage	1.2k lines	Cut	Upstream leftover	
+85	Upstream Feedback Submission	1.4k lines	Cut	Upstream leftover	
+86	GitHub Star Prompt	0.3k lines	Cut	Upstream leftover	
+87	Mobile App Store Showcase Mode	1k lines	Retired earlier	Removed from the current app in December 2026	
+88	Enterprise Managed Policy	2.3k lines	Retired earlier	Removed from the current app in December 2026	
+89	Telemetry, OTLP Tracing & Rust Resource Monitor	12k lines	Cut	No usage data leaves the machine; understory doctor covers faults	
+90	Non-English Translations (11 Locales)	2.2k lines + 15.6 MB	Retired earlier	Removed from the current app in December 2026	
+91	Custom Theme Editor & VS Code / OpenVSX Theme Importer	9.4k lines	Retired earlier	Removed from the current app in December 2026	
+92	Auto-Updater, Nightly Channel & Rollback Launcher	5.1k lines	Retired earlier	Removed from the current app in December 2026	
+93	Milestones Event Feed	0.7k lines	Cut	Goes with the MCP server	
+94	Mobile Home-Screen Widgets & iOS Live Activities	5.7k lines	Cut	The phone shows threads when opened	
+95	Mobile OS Share Extensions	2.1k lines	Cut	Paste into the message box	
+96	OS Notifications, Dock Badge & Background Announcer	0.8k lines	Keep	One kind of notice: a thread needs you	10
+97	Quit-Hold Overlay & Trackpad History Swipe	0.8k lines	Cut	Quitting the app no longer stops the work, so it needs no guard	
