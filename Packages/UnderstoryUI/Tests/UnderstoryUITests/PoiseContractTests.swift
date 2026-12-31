@@ -82,14 +82,14 @@ extension WindowTests {
             try audit()
         }
 
-        /// Poise's own copied files are left out, since they are not surfaces of this app.
+        /// Leaves out Poise's own copied files and finished builds, since neither is a surface of this app.
         private func audit() throws {
             let root = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../../..").standardized
             let audit = Process()
             audit.executableURL = URL(filePath: "/usr/bin/env")
             audit.arguments =
                 ["poise", "audit", ".", "--check"]
-                + ["PoiseKit", "poise"].flatMap { ["--exclude", "Packages/\($0)"] }
+                + ["Packages/PoiseKit", "Packages/poise", "Release"].flatMap { ["--exclude", $0] }
             audit.currentDirectoryURL = root
             let output = Pipe()
             audit.standardOutput = output

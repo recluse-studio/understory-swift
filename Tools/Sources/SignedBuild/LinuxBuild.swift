@@ -16,7 +16,7 @@ struct LinuxBuild {
             at: release.appending(path: "linux"), withIntermediateDirectories: true)
         for kind in Self.kinds {
             let build =
-                "swift build -c release --product understory --swift-sdk \(kind)-swift-linux-musl --scratch-path /static/\(kind)"
+                "swift build -c release --product understory --swift-sdk \(kind)-swift-linux-musl --scratch-path /static/\(kind) -Xlinker -s"
             let script = "\(build) && install -m 755 $(\(build) --show-bin-path)/understory /out/understory-\(kind)"
             try Shell.run(
                 Self.container([

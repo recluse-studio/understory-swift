@@ -48,6 +48,8 @@ struct AppleBuild {
         try Shell.replace(downloadApp, with: macApp)
         // A development profile belongs to this Mac's own devices, not to a download.
         try? FileManager.default.removeItem(at: downloadApp.appending(path: "Contents/embedded.provisionprofile"))
+        // Signing again keeps old permissions, and Apple refuses the one that lets a debugger in.
+        try Shell.run(["codesign", "--remove-signature", downloadApp.path(percentEncoded: false)])
         let packaging = SignedBuild.root.appending(path: "../recluse-members/packaging/lib.sh").standardizedFileURL
         let script = """
             . "$LIB"
