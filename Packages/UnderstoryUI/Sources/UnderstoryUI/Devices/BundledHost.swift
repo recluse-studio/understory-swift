@@ -17,5 +17,8 @@
             guard isBundled, host.status != .enabled, host.status != .requiresApproval else { return }
             try host.register()
         }
+
+        /// Stops it and takes it off this Mac's login items. Threads stay where they are.
+        static func remove() async throws { try await SMAppService.agent(plistName: plist).unregister() }
     }
 #endif

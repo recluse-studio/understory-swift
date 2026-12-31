@@ -18,9 +18,12 @@ struct SignedBuildTests {
         try Shell.run(["xcrun", "stapler", "validate", Self.download.path(percentEncoded: false)])
         try Shell.run(["spctl", "-a", "-vv", Self.download.path(percentEncoded: false)])
 
+        let realHost = URL.homeDirectory.appending(path: ".understory/host.json").path(percentEncoded: false)
+        let hadHost = FileManager.default.fileExists(atPath: realHost)
         let first = try CheckReport.mac(Self.mac)
         #expect(first.isFinished && first.entries.count > 5, "\(first)")
         var others = try [Self.store, Self.download].map(CheckReport.mac)
+        #expect(FileManager.default.fileExists(atPath: realHost) == hadHost, "A check touched the real host")
         others += try LinuxBuild.kinds.map { try CheckReport.linux($0, in: Self.release) }
         for device in [DeviceInstall.iPhone, .iPad] {
             try device.install(Self.phone)

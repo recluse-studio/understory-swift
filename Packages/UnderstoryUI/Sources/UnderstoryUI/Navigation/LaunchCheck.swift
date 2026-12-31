@@ -3,9 +3,23 @@ import Foundation
 import UnderstoryKit
 
 public enum LaunchCheck {
+    static func isAsked(_ arguments: [String]) -> Bool {
+        arguments.contains("--practice-check") || arguments.contains("--remove-host")
+    }
+
     /// `--practice-check` plays it inside the app. With `--pair <code>` it plays on the computer that made the code.
+    /// `--remove-host` takes the Mac app's background host away, for a clean uninstall.
     public static func run(_ arguments: [String] = CommandLine.arguments) async {
-        guard arguments.contains("--practice-check") else { return }
+        guard isAsked(arguments) else { return }
+        #if os(macOS)
+            if arguments.contains("--remove-host") {
+                do { try await BundledHost.remove() } catch {
+                    print("The host could not be removed: \(error)")
+                    exit(1)
+                }
+                exit(0)
+            }
+        #endif
         func option(_ name: String) -> String? {
             arguments.firstIndex(of: name).flatMap { arguments.dropFirst($0 + 1).first }
         }
