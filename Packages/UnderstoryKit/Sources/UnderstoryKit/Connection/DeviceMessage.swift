@@ -29,6 +29,15 @@ public enum HostRequest: Codable, Sendable, Equatable {
     case pin(ThreadID, Bool)
     case rename(ThreadID, String)
     case delete(ThreadID)
+    case undoTurn(ThreadID)
+    case readChanges(ThreadID, ChangeRange)
+    case readLines(ThreadID, ChangeRange, path: String, ignoringSpace: Bool)
+    case readFile(ThreadID, path: String)
+    case findFiles(ThreadID, letters: String)
+    /// Saves a picture on the host and replies with the name a message uses for it.
+    case addImage(Data, ending: String)
+    case readImage(String)
+    case readAgents
     case addProject(folder: String)
     case removeProject(Project.ID)
     case readSettings

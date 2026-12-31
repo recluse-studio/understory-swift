@@ -37,7 +37,14 @@ public enum Refusal: String, Codable, Sendable, Equatable, Error {
 
 public enum HostReply: Codable, Sendable, Equatable {
     case done
+    /// Done, with something the person should know.
+    case note(String)
     case started(ThreadID)
+    case changes(ChangeList)
+    case lines(ChangedLines)
+    case file(Data)
+    case names([String])
+    case agents([AgentReport])
     case settings(HostSettings)
     case devices([PairedDevice])
     case pairingCode(String, expires: Date)

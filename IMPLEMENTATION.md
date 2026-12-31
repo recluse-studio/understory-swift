@@ -14,7 +14,7 @@ Written 30 December 2026 against Understory `96ee2647067`. Scope comes from [Den
 | 4 | Agents | Claude Code runs a turn | Done, 30 December 2026. The recorded turn matches event for event; answers reach the program; stopping ends its helpers too |
 | 5 | Agents | Codex, Antigravity and OpenCode run the same turn | Done, 30 December 2026. Four agents tell one story; Codex declares it cannot wait on questions; real programs accepted every message |
 | 6 | Work | Each thread has its own folder, its changes and Undo | Done, 30 December 2026. Every byte restored; project files, index and branches unchanged; undo refuses when a file changed later |
-| 7 | Work | Six threads run together and only the waiting one asks | Not started |
+| 7 | Work | Six threads run together and only the waiting one asks | Done, 30 December 2026. Six threads end as expected; queue in order; one answer wins; 8 notices for 8 requests; nothing sent twice after a restart |
 | 8 | Work | The host runs by itself on Mac and Linux | Not started |
 | 9 | App | A thread can be run start to finish in the Mac app | Not started |
 | 10 | App | Changes, settings, pairing and first run are finished | Not started |
@@ -181,7 +181,7 @@ Subtasks
 7. Name a thread from the first line of its first message. No model call.
 8. When an agent reports a limit, stop the thread with its reset time.
 
-Files: `UnderstoryKit/Supervision/{ThreadSupervisor,RunningTurn,MessageQueue,PendingRequest,SettleRule,AttentionNotice}.swift`, `UnderstoryKit/Practice/{PracticeAgent,PracticeScenes,HeldClock}.swift`
+Files: `UnderstoryKit/Supervision/{ThreadSupervisor,ThreadRunner,SupervisorProblem,ThreadWorkspace,UpdateFan,SettingsStore,ThreadTitle,PendingRequest,SettleRule,AttentionNotice}.swift`, `UnderstoryKit/Practice/{PracticeAgent,PracticeScript,PracticeText,PracticeScene,PracticeHost,PracticeWorkspace,HeldClock}.swift`
 
 ## Stage 8. The host runs by itself on Mac and Linux
 

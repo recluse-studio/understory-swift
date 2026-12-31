@@ -4,11 +4,14 @@ import Foundation
 public actor ThreadLog {
     private let folder: URL
     private var states: [ThreadID: ThreadState] = [:]
+    /// Told of each saved event in order, before anything else can be saved.
+    private let announce: @Sendable (ThreadEvent, ThreadState) -> Void
     /// Files that could not be read, by name. They are left exactly as they were.
     public private(set) var unreadable: [String: String] = [:]
 
-    public init(folder: URL) throws {
+    public init(folder: URL, announce: @escaping @Sendable (ThreadEvent, ThreadState) -> Void = { _, _ in }) throws {
         self.folder = folder
+        self.announce = announce
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let files = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
         for file in files where file.pathExtension == "jsonl" {
@@ -31,6 +34,7 @@ public actor ThreadLog {
         guard states[id] != nil || ThreadState(event) != nil else { throw ThreadLogError.unknownThread(id) }
         try write(event)
         if states[id] == nil { states[id] = ThreadState(event) } else { states[id]?.apply(event) }
+        if let state = states[id] { announce(event, state) }
         if kind == .deleted { states[id] = nil }
         return event
     }
