@@ -7,6 +7,7 @@ struct UnderstoryApp: App {
     @State private var model: HostModel
     private let notices: NeedsYouNotice
     @Environment(\.scenePhase) private var phase
+    @State private var wasAway = false
 
     init() {
         let model = AppLaunch.model()
@@ -26,7 +27,12 @@ struct UnderstoryApp: App {
         }
         .commands { AppMenus() }
         // A phone drops its connections in the background, so it tries again at once on return.
-        .onChange(of: phase) { if phase == .active { model.reconnect() } }
+        .onChange(of: phase) {
+            if phase == .background { wasAway = true }
+            guard phase == .active, wasAway else { return }
+            wasAway = false
+            model.reconnect()
+        }
         #if os(macOS)
             .defaultSize(width: 1280, height: 800)
             .windowStyle(.hiddenTitleBar)

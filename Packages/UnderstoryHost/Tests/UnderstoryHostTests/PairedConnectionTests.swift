@@ -163,6 +163,31 @@ struct PairedConnectionTests {
         await server.stop()
     }
 
+    /// An app that opens starts to connect and is told to try again at the same moment. The two must not mix.
+    @Test(.timeLimit(.minutes(1)), arguments: Line.allCases)
+    func hurriedDeviceIsNeverTurnedAway(over line: Line) async throws {
+        let (server, folder) = try await Self.freshHost(port: 0)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let old = PairedComputer(
+            name: "Old", addresses: ["127.0.0.1"], port: UInt16(await server.port),
+            certificateMark: Data(repeating: 7, count: 16), credential: .token("old"))
+        for round in 0..<40 {
+            let phone = Listener(old, line, isOwnNetwork: true)
+            await phone.connection.start()
+            for _ in 0..<2 {
+                try await Task.sleep(for: .microseconds(round * 400))
+                await phone.connection.reconnect()
+            }
+            try await phone.wait {
+                $0.refusal != nil || $0.changes.contains { if case .connected = $0 { true } else { false } }
+            }
+            let changes = await phone.changes
+            #expect(await phone.refusal == nil, "Round \(round): \(changes)")
+            await phone.connection.stop()
+        }
+        await server.stop()
+    }
+
     private static func freshHost(port: Int) async throws -> (ThreadServer, URL) {
         let folder = FileManager.default.temporaryDirectory.appending(path: "fresh-\(UUID())")
         let home = HostHome(folder: folder)

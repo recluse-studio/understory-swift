@@ -66,9 +66,14 @@ public actor HostConnection {
 
     /// Ends the current line and tries again at once, such as when the app returns to the front.
     public func reconnect() async {
-        work?.cancel()
+        let old = work
+        old?.cancel()
+        // One try must be over before the next begins, or they would mix up what each learned.
+        work = Task {
+            await old?.value
+            if !Task.isCancelled { await stayConnected() }
+        }
         await drop()
-        work = Task { await stayConnected() }
     }
 
     /// Takes a new place for the same computer, and tries it at once. Its certificate must still be the one known.
@@ -116,15 +121,20 @@ public actor HostConnection {
         while !Task.isCancelled {
             do {
                 try await converse()
+            } catch _ where Task.isCancelled {
+                return await drop()
             } catch let refusal as Refusal {
                 announce.yield(.status(.refused(refusal)))
                 return await drop()
             } catch ConnectionError.wrongCertificate {
                 await drop()
                 if askOnOwnNetwork() { continue }
+                // Closing the line takes a moment, and a newer try may have begun in it.
+                guard !Task.isCancelled else { return }
                 announce.yield(.status(.refused(.replaced)))
                 return
             } catch {}
+            guard !Task.isCancelled else { return await drop() }
             if let earlier, channel == nil {
                 (computer, self.earlier) = (earlier, nil)
                 announce.yield(.status(.refused(.replaced)))
@@ -162,6 +172,7 @@ public actor HostConnection {
     }
 
     private func take(_ message: HostMessage) async throws {
+        try Task.checkCancellation()
         switch message {
         case .refused(let refusal): throw refusal
         case .waiting: announce.yield(.status(.waiting))
@@ -205,7 +216,8 @@ public actor HostConnection {
         let lost = waiting
         waiting = [:]
         for reply in lost.values { reply.resume(throwing: ConnectionError.closed) }
-        await channel?.close()
+        let line = channel
         channel = nil
+        await line?.close()
     }
 }

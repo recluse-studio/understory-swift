@@ -63,10 +63,11 @@ public actor CommandChannel: FrameChannel {
                     try await writes
                 }
                 inbound.finish()
-            } catch is NIOSSLError {
-                inbound.finish(throwing: ConnectionError.wrongCertificate)
             } catch {
-                inbound.finish(throwing: error)
+                // A line can also break for other reasons, which say nothing about who answered.
+                let seen = shown.withLockedValue { $0 }
+                let isWrong = mark != nil && !seen.isEmpty && seen != mark
+                inbound.finish(throwing: isWrong ? ConnectionError.wrongCertificate : error)
             }
         }
     }
