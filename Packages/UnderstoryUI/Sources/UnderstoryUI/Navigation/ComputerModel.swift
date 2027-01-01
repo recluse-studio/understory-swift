@@ -71,6 +71,9 @@ public final class ComputerModel: Identifiable {
         Task { await connection.follow(thread, after: last) }
     }
 
+    /// Whether a window shows this thread with its contents.
+    func isShown(_ thread: ThreadID) -> Bool { viewers[thread] != nil && states[thread] != nil }
+
     func unfollow(_ thread: ThreadID) {
         viewers[thread, default: 1] -= 1
         guard viewers[thread] == 0 else { return }

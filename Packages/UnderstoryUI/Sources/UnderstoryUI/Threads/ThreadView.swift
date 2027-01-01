@@ -12,8 +12,13 @@ struct ThreadView: View {
     @State private var finder = ThreadFinder()
     @State private var preview = FilePreview()
     @State private var showsChanges = false
-    /// How much a scroll bar takes from the thread's width, so the message box stays in line with it.
     @State private var widths = (window: CGFloat(0), content: CGFloat(0))
+    /// How much a scroll bar takes from the thread's width, so the message box stays in line with it.
+    /// It has a limit, and waits for both widths: space added here widens the thread it is measured from.
+    private var scrollBar: CGFloat {
+        widths.content > 0 ? min(max(0, widths.window - widths.content), Self.widestScrollBar) : 0
+    }
+    private static let widestScrollBar: CGFloat = 20
     /// A comfortable line of text.
     static let readingWidth: CGFloat = 760
     private static let narrowWidth: CGFloat = 560
@@ -62,7 +67,7 @@ struct ThreadView: View {
             .frame(maxWidth: Self.readingWidth)
             .padding(.horizontal, PoiseSpacing.wideGutter)
             .padding(.bottom, PoiseSpacing.gutter)
-            .padding(.trailing, max(0, widths.window - widths.content))
+            .padding(.trailing, scrollBar)
         }
         .onGeometryChange(for: CGFloat.self, of: \.size.width) { widths.window = $0 }
         .focusedSceneValue(

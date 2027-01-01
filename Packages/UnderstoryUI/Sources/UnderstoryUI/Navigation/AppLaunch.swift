@@ -12,7 +12,9 @@ public enum AppLaunch {
         }
         // A check never starts or changes the real host.
         if LaunchCheck.isAsked(arguments) {
-            return HostModel(computers: [], drafts: DraftStore(file: temporary("drafts.json")))
+            let isPlaying = arguments.contains("--practice-check")
+            return HostModel(
+                computers: isPlaying ? [practice(.sixThreads)] : [], drafts: DraftStore(file: temporary("drafts.json")))
         }
         return HostModel(
             computers: local.map { [$0] } ?? [], drafts: .standard, store: .standard,
