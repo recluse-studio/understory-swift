@@ -1,5 +1,6 @@
 // Joins an app to a pretend host inside it, in place of a network.
 import Foundation
+import UnderstoryKit
 
 public actor PracticeLine: FrameChannel {
     private let service: any ThreadService

@@ -18,14 +18,10 @@ final class ComputerFinder {
         looks = true
     }
 
-    /// Shows these and looks nowhere, for practice and tests.
+    /// Shows these and looks nowhere, for tests.
     init(showing found: [FoundHost]) {
         self.found = found
         looks = false
-    }
-
-    static var practice: ComputerFinder {
-        ComputerFinder(showing: [FoundHost(id: "harbour", name: "Harbour Mac", addresses: ["192.0.2.7"], port: 1)])
     }
 
     /// Runs until the view that asked goes away.

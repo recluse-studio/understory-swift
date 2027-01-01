@@ -1,5 +1,6 @@
 // An agent that follows a script, for learning, for tests and for App Review. It runs no program.
 import Foundation
+import UnderstoryKit
 
 public struct PracticeAgent: CodingAgent {
     public static let agentID = "practice"

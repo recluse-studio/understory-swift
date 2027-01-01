@@ -1,4 +1,4 @@
-// Describes what a host offers its devices, whether real agents or the practice agent answer.
+// Describes what a host offers its devices.
 import Foundation
 
 public protocol ThreadService: Sendable {

@@ -3,6 +3,7 @@ import AppKit
 import SwiftUI
 import Testing
 import UnderstoryKit
+import UnderstoryTesting
 
 @testable import UnderstoryUI
 

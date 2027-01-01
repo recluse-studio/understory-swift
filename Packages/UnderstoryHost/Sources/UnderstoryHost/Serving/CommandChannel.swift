@@ -27,6 +27,8 @@ public actor CommandChannel: FrameChannel {
         settings.minimumTLSVersion = .tlsv13
         // The callback below replaces the usual check: only the known certificate will do, or any the first time.
         settings.certificateVerification = .noHostnameVerification
+        // So the system's own list is not read: a bare Linux machine has none, and the line would never open.
+        settings.trustRoots = .certificates([])
         let context = try NIOSSLContext(configuration: settings)
         let mark = computer.isAsking ? nil : computer.certificateMark
         let shown = NIOLockedValueBox(Data())

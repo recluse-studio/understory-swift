@@ -30,7 +30,11 @@ let package = Package(
         .executableTarget(name: "understory", dependencies: ["UnderstoryHost", "UnderstoryKit"]),
         .executableTarget(name: "AgentReplay", path: "Tests/AgentReplay"),
         .testTarget(
-            name: "UnderstoryHostTests", dependencies: ["UnderstoryHost", "AgentReplay", "understory"],
+            name: "UnderstoryHostTests",
+            dependencies: [
+                "UnderstoryHost", "AgentReplay", "understory",
+                .product(name: "UnderstoryTesting", package: "UnderstoryKit"),
+            ],
             resources: [.copy("Recordings")]),
     ]
 )

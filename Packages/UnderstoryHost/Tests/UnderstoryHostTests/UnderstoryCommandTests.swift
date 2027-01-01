@@ -2,6 +2,7 @@
 import Foundation
 import Testing
 import UnderstoryKit
+import UnderstoryTesting
 
 @testable import UnderstoryHost
 
@@ -26,10 +27,14 @@ struct UnderstoryCommandTests {
         #expect(await Self.stop(process, served) == 0)
         #expect(try await understory.run("threads").complaint.contains("Start it with: understory serve"))
 
-        // A practice host runs a whole thread through the same commands.
-        let practice = try understory.start(["practice", "--scene", "empty"])
-        #expect(await practice.nextLine()?.hasPrefix("Practice is running on port ") == true)
-        let worker = try #require(await practice.nextAddress(in: home)).process
+        // A scripted agent runs a whole thread through the same commands.
+        let scripted = try await HostLifetime.start(home: HostHome(folder: home), port: 0, name: "Harbour") { changed in
+            let host = try await PracticeHost(folder: home, settingsChanged: changed)
+            var settings = await host.supervisor.settings.settings
+            settings.allowsOtherDevices = false
+            try await host.supervisor.settings.save(settings)
+            return (host.supervisor, TailscaleOwner(environment: AgentEnvironment([:])))
+        }
         let message = "Fix the tide times that are an hour early"
         let asked = try await understory.run("start", message, "--project", "Harbour", "--wait")
         let threads = try await understory.run("threads", "--json").printed
@@ -56,8 +61,8 @@ struct UnderstoryCommandTests {
         #expect(try await understory.run("devices").printed.contains("Harbour iPhone"))
         let doctor = try await understory.run("doctor").printed
         #expect(doctor.contains("The host is running on port ") && !doctor.contains("Fix the tide"))
-        #expect(await Self.stop(worker, practice) == 0)
-        #expect(kill(process, 0) != 0 && kill(worker, 0) != 0, "A host was left running")
+        await scripted.stop()
+        #expect(kill(process, 0) != 0, "A host was left running")
     }
 
     private static func stop(_ process: Int32, _ child: ChildProcess) async -> Int32 {

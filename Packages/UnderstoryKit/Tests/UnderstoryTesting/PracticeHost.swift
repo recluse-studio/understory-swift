@@ -1,7 +1,10 @@
-// Runs a pretend host that plays practice scenes, inside an app or behind the understory command.
+// Runs a pretend host that plays scripted scenes for automatic tests.
 import Foundation
+import UnderstoryKit
 
 public struct PracticeHost: Sendable {
+    private struct NotStarted: Error {}
+
     public let supervisor: ThreadSupervisor
     public let clock: HeldClock
     private static let project = Project(folder: PracticeWorkspace.folder, name: "Harbour")
@@ -44,7 +47,7 @@ public struct PracticeHost: Sendable {
         let new = NewThread(
             project: Self.project.id, message: ThreadMessage(text: message),
             choice: AgentChoice(agent: PracticeAgent.agentID), usesWorktree: true)
-        guard case .started(let id) = await supervisor.perform(.start(new)) else { throw SupervisorProblem.noThread }
+        guard case .started(let id) = await supervisor.perform(.start(new)) else { throw NotStarted() }
         let holds = PracticeScript.script(for: message).steps
         while let state = await supervisor.state(of: id) {
             let isSettled = state.turn > 0 && (!state.isWorking || !state.requests.isEmpty)

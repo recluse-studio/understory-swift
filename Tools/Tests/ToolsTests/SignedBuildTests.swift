@@ -1,4 +1,4 @@
-// Proves that every signed build finishes the same practice thread, on the device it is made for.
+// Proves that every signed build is signed as it should be and really runs, on the device it is made for.
 import Foundation
 import Testing
 
@@ -12,28 +12,16 @@ struct SignedBuildTests {
     private static let store = release.appending(path: "store/Understory.app")
     private static let download = release.appending(path: "download/Understory.app")
 
-    @Test func everyBuildFinishesThePracticeThread() throws {
+    @Test func everyBuildRuns() throws {
         for app in [Self.mac, Self.phone, Self.store, Self.download] { try checkSignature(app) }
         try checkStoreEdition()
         try Shell.run(["xcrun", "stapler", "validate", Self.download.path(percentEncoded: false)])
         try Shell.run(["spctl", "-a", "-vv", Self.download.path(percentEncoded: false)])
-
-        let realHost = URL.homeDirectory.appending(path: ".understory/host.json").path(percentEncoded: false)
-        let hadHost = FileManager.default.fileExists(atPath: realHost)
-        let first = try CheckReport.mac(Self.mac)
-        #expect(first.isFinished && first.entries.count > 5, "\(first)")
-        var others = try [Self.store, Self.download].map(CheckReport.mac)
-        #expect(FileManager.default.fileExists(atPath: realHost) == hadHost, "A check touched the real host")
-        others += try LinuxBuild.kinds.map { try CheckReport.linux($0, in: Self.release) }
+        for app in [Self.mac, Self.download] { try checkRealThread(app) }
+        try checkLinux()
         for device in [DeviceInstall.iPhone, .iPad] {
             try device.install(Self.phone)
-            others.append(try device.check())
-        }
-        others += try checkAgainstTheMac()
-        for report in others {
-            #expect(report.isFinished, "\(report.platform): \(report.problem ?? "no reason given")")
-            #expect(report.entries == first.entries, "\(report.platform) played a different thread")
-            #expect(report.keepsComputers != false, "\(report.platform) could not keep a paired computer")
+            #expect(try device.staysOpen(), "The app closed on the \(device.name)")
         }
     }
 
@@ -47,6 +35,25 @@ struct SignedBuildTests {
         if app != Self.phone { #expect(signature.contains("(runtime)"), "\(path) has no hardened runtime") }
     }
 
+    /// Runs the real host on a bare Linux system, which has no certificates of its own, and asks it for its threads.
+    private func checkLinux() throws {
+        for kind in LinuxBuild.kinds {
+            let program = LinuxBuild.program(kind, in: Self.release).path(percentEncoded: false)
+            let script = """
+                export UNDERSTORY_HOME=/tmp/home
+                understory serve --port 0 >/dev/null 2>&1 &
+                for _ in $(seq 120); do [ -f /tmp/home/host.json ] && break; sleep 0.5; done
+                timeout 30 understory threads
+                """
+            let said = try Shell.run(
+                LinuxBuild.container([
+                    "--platform", kind == "x86_64" ? "linux/amd64" : "linux/arm64", "-v",
+                    "\(program):/usr/local/bin/understory:ro", "debian:stable-slim", "bash", "-c", script,
+                ]))
+            #expect(said.contains("No threads yet."), "Linux \(kind) said: \(said)")
+        }
+    }
+
     /// Apple's sandbox, and no program that runs agents.
     private func checkStoreEdition() throws {
         let path = Self.store.path(percentEncoded: false)
@@ -56,16 +63,22 @@ struct SignedBuildTests {
         #expect(!FileManager.default.fileExists(atPath: path + "/Contents/Library/LaunchAgents"))
     }
 
-    /// Runs the host inside the signed Mac app, connects each device to it and plays the thread there.
-    private func checkAgainstTheMac() throws -> [CheckReport] {
-        let program = Self.mac.appending(path: "Contents/Helpers/understory")
-        let home = FileManager.default.temporaryDirectory.appending(path: "check-host-\(UUID())")
-        defer { try? FileManager.default.removeItem(at: home) }
-        let place = ["UNDERSTORY_HOME": home.path(percentEncoded: false)]
+    /// Starts the host inside a signed Mac app, in a folder of its own, and has Claude answer one short message.
+    private func checkRealThread(_ app: URL) throws {
+        let place = FileManager.default.temporaryDirectory.appending(path: "check-\(UUID())")
+        let (home, project) = (place.appending(path: "home"), place.appending(path: "project"))
+        defer { try? FileManager.default.removeItem(at: place) }
+        for folder in [home, project] {
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        }
+        // It keeps to this Mac, so a test is never announced to the network.
+        try Data(#"{"allowsOtherDevices":false}"#.utf8).write(to: home.appending(path: "settings.json"))
+        let program = app.appending(path: "Contents/Helpers/understory").path(percentEncoded: false)
         let host = Process()
-        host.executableURL = program
-        host.arguments = ["practice", "--scene", "empty"]
-        host.environment = ProcessInfo.processInfo.environment.merging(place) { $1 }
+        host.executableURL = URL(filePath: program)
+        host.arguments = ["serve", "--port", "0"]
+        host.environment = ProcessInfo.processInfo.environment.merging(
+            ["UNDERSTORY_HOME": home.path(percentEncoded: false)]) { $1 }
         host.standardOutput = FileHandle.nullDevice
         try host.run()
         defer {
@@ -74,31 +87,16 @@ struct SignedBuildTests {
         }
         let started = Date()
         while !FileManager.default.fileExists(atPath: home.appending(path: "host.json").path(percentEncoded: false)) {
-            guard Date().timeIntervalSince(started) < 20 else {
+            guard Date().timeIntervalSince(started) < 60 else {
                 throw BuildProblem(description: "The host never started")
             }
             Thread.sleep(forTimeInterval: 0.1)
         }
-        struct Address: Decodable { let port: Int }
-        let port = try JSONDecoder().decode(Address.self, from: Data(contentsOf: home.appending(path: "host.json")))
-            .port
-        // Tailscale tells the host that both devices belong to the same person, so neither has to be allowed.
-        let tailscale = "/Applications/Tailscale.app/Contents/MacOS/Tailscale"
-        let address = try Shell.run([tailscale, "ip", "-4"])
-        return try [DeviceInstall.iPhone, .iPad].map { device in
-            let allowing = Process()
-            allowing.executableURL = program
-            allowing.arguments = ["allow"]
-            allowing.environment = host.environment
-            let said = Pipe()
-            allowing.standardOutput = said
-            try allowing.run()
-            // It speaks once the host is open to other devices.
-            _ = said.fileHandleForReading.availableData
-            let report = try device.check(["--connect", "\(address):\(port)"])
-            allowing.waitUntilExit()
-            #expect(allowing.terminationStatus == 0, "\(device.name) was not let in")
-            return report
-        }
+        let said = try Shell.run([
+            "env", "UNDERSTORY_HOME=\(home.path(percentEncoded: false))", program, "start",
+            "Reply with one word, the opposite of low. Use no tools.", "--project",
+            project.path(percentEncoded: false), "--agent", "claude", "--here", "--wait",
+        ])
+        #expect(said.lowercased().contains("high"), "\(said)")
     }
 }

@@ -6,7 +6,7 @@ struct ComputerStore {
     var read: () throws -> [PairedComputer]
     var write: ([PairedComputer]) throws -> Void
 
-    /// Practice and tests keep nothing.
+    /// Tests keep nothing.
     static var memory: ComputerStore { ComputerStore(read: { [] }, write: { _ in }) }
 
     /// The app's own keychain on iPhone and iPad. A Mac app downloaded from the web has none, so it uses a file only
@@ -35,18 +35,5 @@ struct ComputerStore {
             try JSONEncoder().encode(computers).write(to: new)
             _ = try FileManager.default.replaceItemAt(file, withItemAt: new)
         }
-    }
-
-    /// Proves the store works on this device, and leaves it as it was.
-    func canKeep() -> Bool {
-        do {
-            let before = try read()
-            let trial = PairedComputer(
-                name: "Trial", addresses: [], port: 0, certificateMark: Data(), credential: .token("trial"))
-            try write(before + [trial])
-            let isKept = try read().last == trial
-            try write(before)
-            return isKept
-        } catch { return false }
     }
 }

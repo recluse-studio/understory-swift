@@ -18,7 +18,7 @@ Written 30 December 2026 against Understory `96ee2647067`. Scope comes from [Den
 | 8 | Work | The host runs by itself on Mac and Linux | Done, 30 December 2026. Same printed thread on Mac and Linux; a second host is refused by process number; nothing left running; static ARM64 and x86-64 Linux programs built |
 | 9 | App | A thread can be run start to finish in the Mac app | Done, 30 December 2026. Keyboard and buttons reach the same thread, seven runs in a row; Return never approves; drafts survive another thread and a closed window; every button has a name |
 | 10 | App | Changes, settings, pairing and first run are finished | Done, 30 December 2026. 23 surfaces at three sizes: no contract problems, nothing clipped, every button full size; Poise audit passes on this app's own code |
-| 11 | App | Signed builds run on Mac, iPhone, iPad and Linux | Done, 30 December 2026. Build 15: the Mac, App Store and Apple-approved download apps, iPhone, iPad and both Linux programs finish the same practice thread; iPhone and iPad also finish one against the Mac's host |
+| 11 | App | Signed builds run on Mac, iPhone, iPad and Linux | Being repeated without practice mode. First done 30 December 2026. Build 15: the Mac, App Store and Apple-approved download apps, iPhone, iPad and both Linux programs finish the same practice thread; iPhone and iPad also finish one against the Mac's host |
 | 12 | Look | Every screen is looked at once and recorded | Not started |
 
 ## How every stage runs
@@ -177,11 +177,11 @@ Subtasks
 3. Write `PendingRequest` for commands, file edits, plans and questions. One answer wins if two devices answer. Include what a subagent asks, with its name.
 4. After a restart, resume sessions only when the person sends the next message.
 5. Settle finished threads after the chosen time. New activity reopens one. A thread that waits never settles.
-6. Write `PracticeAgent` and `PracticeScenes`: the named scenes in [VisualCheck](Documentation/VisualCheck.md), with a held clock. They run inside the app with no host, for first run and App Review.
+6. Write `PracticeAgent` and `PracticeScenes`: the named scenes in [VisualCheck](Documentation/VisualCheck.md), with a held clock. Only tests use them.
 7. Name a thread from the first line of its first message. No model call.
 8. When an agent reports a limit, stop the thread with its reset time.
 
-Files: `UnderstoryKit/Supervision/{ThreadSupervisor,ThreadRunner,SupervisorProblem,ThreadWorkspace,UpdateFan,SettingsStore,ThreadTitle,PendingRequest,SettleRule,AttentionNotice}.swift`, `UnderstoryKit/Practice/{PracticeAgent,PracticeScript,PracticeText,PracticeScene,PracticeHost,PracticeWorkspace,HeldClock}.swift`
+Files: `UnderstoryKit/Supervision/{ThreadSupervisor,ThreadRunner,SupervisorProblem,ThreadWorkspace,UpdateFan,SettingsStore,ThreadTitle,PendingRequest,SettleRule,AttentionNotice}.swift`, `UnderstoryKit/Tests/UnderstoryTesting/{PracticeAgent,PracticeScript,PracticeText,PracticeScene,PracticeHost,PracticeWorkspace,HeldClock}.swift`
 
 ## Stage 8. The host runs by itself on Mac and Linux
 
@@ -192,7 +192,7 @@ Runs the built `understory` program: serve, start a thread, wait for its request
 
 Subtasks
 
-1. Write the commands: `serve`, `threads`, `show`, `start`, `send`, `answer`, `allow`, `devices`, `install`, `uninstall`, `doctor`, `practice`. Add `--json` to the reading ones, so outside agents can use them.
+1. Write the commands: `serve`, `threads`, `show`, `start`, `send`, `answer`, `allow`, `devices`, `install`, `uninstall`, `doctor`. Add `--json` to the reading ones, so outside agents can use them.
 2. Hold a lock file so one home has one host.
 3. `install` registers a background item: a launchd agent on Mac, a systemd user service on Linux. `uninstall` removes it and nothing else.
 4. Keep the computer awake only while a turn runs, if the setting is on: a power assertion on Mac, `systemd-inhibit` on Linux.
@@ -239,19 +239,20 @@ Subtasks
 2. Open any file from a reply or Changes in Quick Look, with images stepping from one to the next. A remote file is fetched first.
 3. Write the one settings page: the nine controls in [Density](Documentation/Density.md), Reset to Defaults and How It Works. Name the computer it changes.
 4. Write connecting: computers found on the network with one Connect button, the question on the Mac, the devices already connected, and Revoke, which cuts the device off at once.
-5. Write first run with `PoiseFirstRun`: set up this Mac, connect a computer, or practise. Skippable from the first frame. A missing agent shows one command to copy.
+5. Write first run with `PoiseFirstRun`: set up this Mac or connect a computer. Skippable from the first frame. A missing agent shows one command to copy.
 6. Write the empty, offline, stopped and wrong-version states. Each names the thing and the next step.
 7. Send one notice when a thread needs a person. Selecting it opens that thread. Ask for permission the first time a thread waits.
 8. Add the open-source notices to the About window.
 
-Files: `UnderstoryUI/Changes/{ChangesPanel,ChangedFileView,UndoTurnConfirmation,FilePreview,FileLink}.swift`, `UnderstoryUI/Devices/{AskingDeviceNotice,ComputerFinder,PairedDeviceList,ConnectComputerView,ComputerKeychain,SheetFrame}.swift`, `UnderstoryUI/Settings/{SettingsPage,SettingsContent,FirstRunContent,AboutView}.swift`, `UnderstoryUI/Navigation/{EmptyState,OfflineState,NeedsYouNotice,SidebarFooter,ActionMenu}.swift`, `UnderstoryKit/Connection/HostAddress.swift`, `UnderstoryKit/Practice/PracticePairing.swift`
+Files: `UnderstoryUI/Changes/{ChangesPanel,ChangedFileView,UndoTurnConfirmation,FilePreview,FileLink}.swift`, `UnderstoryUI/Devices/{AskingDeviceNotice,ComputerFinder,PairedDeviceList,ConnectComputerView,ComputerKeychain,SheetFrame}.swift`, `UnderstoryUI/Settings/{SettingsPage,SettingsContent,FirstRunContent,AboutView}.swift`, `UnderstoryUI/Navigation/{EmptyState,OfflineState,NeedsYouNotice,SidebarFooter,ActionMenu}.swift`, `UnderstoryKit/Connection/HostAddress.swift`, `UnderstoryKit/Tests/UnderstoryTesting/PracticePairing.swift`
 
 ## Stage 11. Signed builds run on Mac, iPhone, iPad and Linux
 
-**Test:** `SignedBuildTests.everyBuildFinishesThePracticeThread`, in `Tools`.
-Checks each signature, launches each build with `--practice-check`, and reads back its result file: from the Mac, the iPhone, the iPad and the Linux container.
+**Test:** `SignedBuildTests.everyBuildRuns`, in `Tools`.
+Checks each signature. Runs a real agent's thread through the host inside each Mac app, asks the real host for its threads on bare Linux, and opens the app on the iPhone and iPad.
+Changed 31 December 2026: Drew removed the practice mode these checks used to play. Only the automatic tests still use a scripted agent, kept in `UnderstoryKit/Tests/UnderstoryTesting`.
 **Fails at first because** there are no signed builds.
-**Passes when** all four report the same finished practice thread, and the phone and iPad also finish one against the Mac's host.
+**Passes when** every signature is right, the agent answers, Linux lists its threads, and the app stays open on both devices.
 
 Subtasks
 
@@ -264,7 +265,7 @@ Subtasks
 7. Sign the download edition with Developer ID and notarize it through `recluse-members/packaging`. Put the Mac and Linux files in `Release/`. Do not publish them.
 8. Install on Drew's iPhone and iPad with `devicectl`. If a keychain prompt appears, cancel it, record what asked, and mark the stage Incomplete.
 
-Files: `Tools/Sources/SignedBuild/{SignedBuild,Shell,PushedCommit,AppleBuild,LinuxBuild,DeviceInstall,CheckReport}.swift`, `UnderstoryUI/Devices/{BundledHost,ComputerStore}.swift`, `UnderstoryUI/Navigation/LaunchCheck.swift`, `UnderstoryKit/Practice/PracticeCheck.swift`
+Files: `Tools/Sources/SignedBuild/{SignedBuild,Shell,PushedCommit,AppleBuild,LinuxBuild,DeviceInstall}.swift`, `UnderstoryUI/Devices/{BundledHost,ComputerStore}.swift`
 
 ---
 
@@ -279,12 +280,12 @@ It checks that the record is complete. It does not judge the answers.
 
 Subtasks
 
-1. Tag the stage 11 commit `visual-check-build`. Start the practice host.
+1. Tag the stage 11 commit `visual-check-build`. Make the Harbour project and its threads.
 2. Take and answer the 18 Mac shots, M01 to M18.
 3. Take and answer the 8 iPad shots, T01 to T08, then the 10 iPhone shots, P01 to P10.
 4. Take and answer the 4 Linux shots, L01 to L04.
 5. Write `Findings.md`: counts of pass, fail and not run, then each failure with its shot and note, most serious first.
-6. Run the test, commit the record, close the practice host and restore device settings. **Stop.**
+6. Run the test, commit the record, remove the Harbour threads and restore device settings. **Stop.**
 
 **This stage changes no code.** A failure is a finding, not a task. The plan ends with an honest record, even if some answers are `FAIL`. Fixes are separate work that Drew starts.
 

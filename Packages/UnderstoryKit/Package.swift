@@ -5,9 +5,14 @@ import PackageDescription
 let package = Package(
     name: "UnderstoryKit",
     platforms: [.macOS("27.0"), .iOS("27.0")],
-    products: [.library(name: "UnderstoryKit", targets: ["UnderstoryKit"])],
+    products: [
+        .library(name: "UnderstoryKit", targets: ["UnderstoryKit"]),
+        // A scripted agent for automatic tests. Nothing that ships may use it.
+        .library(name: "UnderstoryTesting", targets: ["UnderstoryTesting"]),
+    ],
     targets: [
         .target(name: "UnderstoryKit"),
-        .testTarget(name: "UnderstoryKitTests", dependencies: ["UnderstoryKit"]),
+        .target(name: "UnderstoryTesting", dependencies: ["UnderstoryKit"], path: "Tests/UnderstoryTesting"),
+        .testTarget(name: "UnderstoryKitTests", dependencies: ["UnderstoryKit", "UnderstoryTesting"]),
     ]
 )

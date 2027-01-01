@@ -19,7 +19,8 @@ understory-swift/
 ├── App/                        The app entry, menus and app icon. Nothing else
 ├── Packages/
 │   ├── UnderstoryKit/          What a thread is and how it behaves. Every platform
-│   │   ├── Sources/UnderstoryKit/{Threads,Connection,Supervision,Practice}/
+│   │   ├── Sources/UnderstoryKit/{Threads,Connection,Supervision}/
+│   │   ├── Tests/UnderstoryTesting/                A scripted agent for automatic tests only
 │   │   └── Tests/UnderstoryKitTests/
 │   ├── UnderstoryHost/         Runs agents and git, serves devices. Mac and Linux
 │   │   ├── Sources/UnderstoryHost/{Agents,Workspace,Serving}/
@@ -74,6 +75,6 @@ There are no codes. Drew asked for one press (30 December 2026).
 Apple requires Mac App Store apps to be [sandboxed, self-contained and working without another app](https://developer.apple.com/app-store/review/guidelines/) (2.4.5 and 4.2.3). A sandboxed app cannot run the user's own `claude` or `codex` with their files and sign-ins. So the sources produce two Mac editions:
 
 - **Download edition:** the app and the host. This is the full product.
-- **App Store edition:** the app without the host, like the phone. It connects to a host and carries the practice thread, so it does something useful alone.
+- **App Store edition:** the app without the host, like the phone. It connects to a host.
 
-The practice thread is our answer to 4.2.3. Apple has not reviewed it, so approval is unproven.
+Practice threads are only for tests, and nobody using the app sees them (Drew, 31 December 2026). So App Review needs a computer to connect to. Apple has not reviewed the app, so approval is unproven.

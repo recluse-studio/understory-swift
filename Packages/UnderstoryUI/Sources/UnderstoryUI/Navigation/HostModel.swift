@@ -13,12 +13,11 @@ public final class HostModel {
     /// A thread chosen outside any window, such as from a notice. A window takes it and clears it.
     public var opening: ThreadRef?
     private var storeProblem: String?
-    /// Whether a first launch says what the app does. Practice scenes start past it.
+    /// Whether a first launch says what the app does.
     let greets: Bool
 
     @ObservationIgnored private let store: ComputerStore
     @ObservationIgnored private var books: [UUID: NoticeBook] = [:]
-    @ObservationIgnored private var practiceID: UUID?
     @ObservationIgnored private var hasStarted = false
     /// Tells the person, outside the app, that a thread needs them.
     @ObservationIgnored public var onNotice: (AttentionNotice, UUID) -> Void = { _, _ in }
@@ -28,7 +27,7 @@ public final class HostModel {
 
     init(
         computers: [ComputerModel], drafts: DraftStore, store: ComputerStore = .memory,
-        finder: ComputerFinder = .practice, greets: Bool = false
+        finder: ComputerFinder = ComputerFinder(showing: []), greets: Bool = false
     ) {
         self.finder = finder
         self.greets = greets
@@ -68,18 +67,6 @@ public final class HostModel {
         remove(computer.id)
         save()
     }
-
-    var isPractising: Bool { computers.contains { $0.id == practiceID } }
-
-    /// Adds a pretend computer to try things on. Nothing it does is real.
-    func practise() {
-        guard !isPractising else { return }
-        let practice = AppLaunch.practice(.sixThreads)
-        practiceID = practice.id
-        add(practice)
-    }
-
-    func stopPractising() { if let practiceID { remove(practiceID) } }
 
     private func add(_ computer: ComputerModel) {
         computer.onPaired = { [weak self] in self?.keep($0) }

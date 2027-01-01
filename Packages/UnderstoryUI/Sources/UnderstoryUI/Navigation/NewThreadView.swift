@@ -22,7 +22,6 @@ struct NewThreadView: View {
                 form(computer)
             } else {
                 PoiseEmptyState(EmptyState.noComputer, onAction: connect).fixedSize(horizontal: false, vertical: true)
-                practice
             }
             Spacer(minLength: 0)
         }
@@ -39,11 +38,6 @@ struct NewThreadView: View {
         computer.projects.first { $0.id == projectID } ?? computer.projects.first
     }
 
-    private var practice: some View {
-        Button("Practise First") { model.practise() }.buttonStyle(.understory(.quiet))
-            .accessibilityHint("Adds a pretend computer. Nothing it does is real.")
-    }
-
     @ViewBuilder
     private func form(_ computer: ComputerModel) -> some View {
         if !computer.isConnected {
@@ -53,7 +47,6 @@ struct NewThreadView: View {
         } else if computer.projects.isEmpty {
             PoiseEmptyState(EmptyState.noProject) { isAddingProject = true }.fixedSize(
                 horizontal: false, vertical: true)
-            practice
         } else {
             start(on: computer)
         }

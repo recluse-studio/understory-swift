@@ -17,9 +17,6 @@ public struct AboutView: View {
 
     private static let notices = [
         Notice(
-            name: "T3 Code", owner: "2026 T3 Tools Inc", license: "MIT",
-            link: "https://github.com/pingdotgg/t3code"),
-        Notice(
             name: "SwiftNIO and SwiftNIO SSL", owner: "2017, 2018 The SwiftNIO Project",
             license: "Apache 2.0", link: "https://github.com/apple/swift-nio"),
         Notice(
@@ -39,9 +36,6 @@ public struct AboutView: View {
     public var body: some View {
         SheetFrame(title: "Understory", onDone: { dismiss() }) {
             Text("\(version). By Recluse Studio. Free and open source under the MIT License.")
-                .font(PoiseTypography.reading).foregroundStyle(Color.poiseInk)
-                .fixedSize(horizontal: false, vertical: true)
-            Text("Understory began as an unofficial fork of T3 Code, and is not affiliated with T3 Tools.")
                 .font(PoiseTypography.reading).foregroundStyle(Color.poiseInk)
                 .fixedSize(horizontal: false, vertical: true)
             PoiseSectionHeader("Built on")

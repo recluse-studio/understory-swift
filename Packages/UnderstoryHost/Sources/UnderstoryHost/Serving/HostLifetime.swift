@@ -14,43 +14,29 @@ public actor HostLifetime {
 
     /// Runs real agents.
     public static func start(home: HostHome, port: Int = ThreadServer.defaultPort) async throws -> HostLifetime {
-        let lock = try prepare(home)
-        do {
+        try await start(home: home, port: port, name: ProcessInfo.processInfo.hostName) { settingsChanged in
             let environment = await AgentEnvironment.current()
             let catalog = AgentCatalog(environment: environment)
             let finder = AgentFinder(environment: environment)
-            let relay = SettingsRelay()
             let supervisor = try await ThreadSupervisor(
                 .init(
                     folder: home.folder, workspace: GitWorkspace(home: home, environment: environment),
                     agents: { catalog.agent($0) }, reports: { await finder.look() }),
-                settingsChanged: { await relay.pass($0) })
-            return try await HostLifetime(
-                home, lock, supervisor, relay, port: port, name: ProcessInfo.processInfo.hostName,
-                owner: TailscaleOwner(environment: environment))
-        } catch {
-            lock.release()
-            throw error
+                settingsChanged: settingsChanged)
+            return (supervisor, TailscaleOwner(environment: environment))
         }
     }
 
-    /// Runs the practice agent with a scene already played.
-    public static func practice(home: HostHome, scene: PracticeScene, port: Int, pace: Duration = .zero) async throws
-        -> HostLifetime
-    {
+    /// Serves the threads it is given, so a test can bring its own agent.
+    static func start(
+        home: HostHome, port: Int, name: String,
+        threads: (@escaping @Sendable (HostSettings) async -> Void) async throws -> (ThreadSupervisor, TailscaleOwner)
+    ) async throws -> HostLifetime {
         let lock = try prepare(home)
         do {
             let relay = SettingsRelay()
-            let practice = try await PracticeHost(
-                folder: home.folder, pace: pace, settingsChanged: { await relay.pass($0) })
-            // It stays on this computer until understory allow opens it.
-            var settings = await practice.supervisor.settings.settings
-            settings.allowsOtherDevices = false
-            try await practice.supervisor.settings.save(settings)
-            try await practice.play(scene)
-            return try await HostLifetime(
-                home, lock, practice.supervisor, relay, port: port, name: "Practice Computer",
-                owner: TailscaleOwner(environment: await .current()))
+            let (supervisor, owner) = try await threads { await relay.pass($0) }
+            return try await HostLifetime(home, lock, supervisor, relay, port: port, name: name, owner: owner)
         } catch {
             lock.release()
             throw error

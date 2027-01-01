@@ -2,7 +2,7 @@
 
 A calm place to supervise coding agents, rewritten in Swift for Mac, iPhone, iPad and Linux. Only the thread waiting on you moves.
 
-**Status:** planned, not built. The working app is still [Understory](https://github.com/recluse-studio/understory).
+**Status:** built, and in its final checks.
 
 - [Implementation plan](IMPLEMENTATION.md): 12 stages, one test each
 - [Code standard](AGENTS.md)

@@ -20,7 +20,7 @@ struct UnderstoryApp: App {
     var body: some Scene {
         WindowGroup("Understory", id: "main") {
             MainWindow(model: model).task {
-                await LaunchCheck.run(model)
+                await AppLaunch.removeHostIfAsked()
                 model.start()
             }
         }

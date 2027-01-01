@@ -1,5 +1,6 @@
 // Sets up the named practice scenes used for learning, for tests and for the visual check.
 import Foundation
+import UnderstoryKit
 
 public enum PracticeScene: String, CaseIterable, Sendable {
     case empty

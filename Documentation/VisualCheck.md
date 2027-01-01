@@ -17,11 +17,11 @@ Stage 12. One pass, in this order, on the signed builds from stage 11. **Look, r
 
 | Item | Fixed value |
 |---|---|
-| Content | `understory practice --scene <name>`, temporary home, clock held at 09:41 |
+| Content | The real app and host, with real agents working in a small sample project called Harbour, made for this check. The Scene column says what the threads are doing. Remove the project and its threads afterwards |
 | Mac window | 1280 × 800 points, unless the row says otherwise |
 | Mac capture | `screencapture -x -o -l <window id>` on the signed app |
-| iPhone and iPad | Drew's own devices through Glassport, app installed from stage 11, connected to the practice host |
-| Linux | Terminal text saved as `.txt`, 100 columns |
+| iPhone and iPad | Drew's own devices through Glassport, app installed from stage 11, connected to this Mac |
+| Linux | The real host in a plain container. Terminal text saved as `.txt`, 100 columns |
 | System | Default text size, no accessibility settings, unless the row says otherwise. Restore afterwards |
 | Files | `Documentation/VisualRecord/<shot>.png` |
 
@@ -41,6 +41,21 @@ Stage 12. One pass, in this order, on the signed builds from stage 11. **Look, r
 For Linux text, answer Q1, Q2, Q4, Q5 and Q7. Write `N/A` for the rest.
 
 ## The 40 shots
+
+What each scene means, with real threads:
+
+| Scene | Made by |
+|---|---|
+| empty | A fresh start: no computer on a phone, no threads on a computer |
+| six-threads | Six threads in Harbour: one waiting for an answer, one working, one stopped, one settled, two ready |
+| waiting-approval | An agent set to ask first, told to run a command |
+| waiting-question | An agent told to ask which of three choices to use |
+| working | An agent in the middle of a long task |
+| stopped | A turn that failed or was stopped |
+| changes | A finished turn that edited files |
+| long-thread | A long answer with code and a table |
+| pairing | A new device asking to connect |
+| offline | The same threads with the host stopped |
 
 ### Mac: 18
 
@@ -82,7 +97,7 @@ For Linux text, answer Q1, Q2, Q4, Q5 and Q7. Write `N/A` for the rest.
 
 | Shot | Scene | Reach it by | Its own question |
 |---|---|---|---|
-| P01 | empty | First launch | Are the choices only Connect a Computer and Practice? |
+| P01 | empty | First launch | Is Connect a Computer the only choice, with no practice content? |
 | P02 | empty | Choose Connect a Computer | Is the computer listed with one Connect button, with typing its address as the other way? |
 | P03 | six-threads | Launch | Can the waiting thread be found in one glance? |
 | P04 | waiting-approval | Open the thread | Are the command and both answers visible without scrolling? |

@@ -13,7 +13,6 @@ struct SidebarFooter: View {
             ForEach(model.computers.filter { $0.status == .offline || $0.isRefused }) { computer in
                 button("\(computer.name) cannot be reached", hint: "Tries again") { computer.reconnect() }
             }
-            if model.isPractising { button("Stop Practising") { model.stopPractising() } }
             if ThisDevice.isTouch {
                 button("Connect a Computer", action: connect)
                 button("Settings") { showsSettings = true }

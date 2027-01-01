@@ -12,6 +12,11 @@ let package = Package(
     dependencies: [.package(path: "../UnderstoryKit"), .package(path: "../PoiseKit")],
     targets: [
         .target(name: "UnderstoryUI", dependencies: ["UnderstoryKit", "PoiseKit"], swiftSettings: main),
-        .testTarget(name: "UnderstoryUITests", dependencies: ["UnderstoryUI", "UnderstoryKit"], swiftSettings: main),
+        .testTarget(
+            name: "UnderstoryUITests",
+            dependencies: [
+                "UnderstoryUI", "UnderstoryKit", .product(name: "UnderstoryTesting", package: "UnderstoryKit"),
+            ],
+            swiftSettings: main),
     ]
 )

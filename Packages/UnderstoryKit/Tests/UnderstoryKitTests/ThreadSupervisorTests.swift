@@ -3,6 +3,7 @@ import Foundation
 import Testing
 
 @testable import UnderstoryKit
+@testable import UnderstoryTesting
 
 struct ThreadSupervisorTests {
     @Test(.timeLimit(.minutes(1))) func sixThreadsOneAsks() async throws {

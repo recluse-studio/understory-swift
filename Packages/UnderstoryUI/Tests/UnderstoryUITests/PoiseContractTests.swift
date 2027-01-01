@@ -4,6 +4,7 @@ import PoiseKit
 import SwiftUI
 import Testing
 import UnderstoryKit
+import UnderstoryTesting
 
 @testable import UnderstoryUI
 
@@ -16,6 +17,9 @@ extension WindowTests {
             let largeText: Bool
             let size: (CGSize) -> CGSize
         }
+
+        private static let harbour = FoundHost(
+            id: "harbour", name: "Harbour Mac", addresses: ["192.0.2.7"], port: 1)
 
         private static let shapes = [
             Shape(name: "normal", largeText: false) { $0 },
@@ -57,7 +61,8 @@ extension WindowTests {
                 let id = try #require(try await host.play(surface.scene).first)
                 let computer = ComputerModel(PracticeLine.computer) { _ in PracticeLine(host.supervisor) }
                 let drafts = DraftStore(file: folder.appending(path: "drafts.json"))
-                let model = HostModel(computers: [computer], drafts: drafts)
+                let model = HostModel(
+                    computers: [computer], drafts: drafts, finder: ComputerFinder(showing: [Self.harbour]))
                 model.start()
                 computer.follow(id)
                 while computer.states[id]?.items.isEmpty != false || computer.agents.isEmpty {
