@@ -23,7 +23,21 @@ public struct AgentEnvironment: Sendable, Equatable {
     /// An app opened from the Dock has a bare PATH, so ask the login shell for the real one.
     public static func current() async -> AgentEnvironment {
         let inherited = ProcessInfo.processInfo.environment
-        return AgentEnvironment(inherited, path: await loginPath(inherited))
+        let home = FileManager.default.homeDirectoryForCurrentUser.path(percentEncoded: false)
+        let path = await loginPath(inherited) ?? inherited["PATH"] ?? ""
+        return AgentEnvironment(inherited, path: withUsualFolders(path, home: home))
+    }
+
+    /// Where the agents' own installers put them. They are looked in last, so an agent installed a moment ago is found,
+    /// and so is every agent when a busy computer or a privacy question keeps the shell from answering.
+    static func withUsualFolders(_ path: String, home: String) -> String {
+        let home = home.hasSuffix("/") ? String(home.dropLast()) : home
+        var folders = path.split(separator: ":").map(String.init)
+        let usual =
+            ["\(home)/.local/bin", "\(home)/.opencode/bin", "\(home)/.npm-global/bin", "\(home)/.bun/bin"]
+            + ["/opt/homebrew/bin", "/usr/local/bin", "/usr/bin", "/bin", "/usr/sbin", "/sbin"]
+        for folder in usual where !folders.contains(folder) { folders.append(folder) }
+        return folders.joined(separator: ":")
     }
 
     private static func loginPath(_ inherited: [String: String]) async -> String? {
