@@ -13,7 +13,7 @@ struct NewThreadView: View {
     @State private var choice: AgentChoice?
     @State private var isAddingProject = false
 
-    private var computer: ComputerModel? { model.computer(computerID) ?? model.computers.first }
+    private var computer: ComputerModel? { model.computer(computerID) ?? model.preferredComputer }
 
     var body: some View {
         VStack(spacing: PoiseSpacing.wideGutter) {

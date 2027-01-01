@@ -14,7 +14,7 @@ public actor HostLifetime {
 
     /// Runs real agents.
     public static func start(home: HostHome, port: Int = ThreadServer.defaultPort) async throws -> HostLifetime {
-        try await start(home: home, port: port, name: ProcessInfo.processInfo.hostName) { settingsChanged in
+        try await start(home: home, port: port, name: ComputerName.current) { settingsChanged in
             let environment = await AgentEnvironment.current()
             let catalog = AgentCatalog(environment: environment)
             let finder = AgentFinder(environment: environment)
@@ -60,8 +60,7 @@ public actor HostLifetime {
         self.awake = awake
         let server = ThreadServer(service: supervisor)
         self.server = server
-        let plainName = name.replacing(".local", with: "")
-        let identity = HostIdentity(id: try Self.identity(home), name: plainName)
+        let identity = HostIdentity(id: try Self.identity(home), name: name)
         let access = try await server.start(
             identity: identity, home: home, isMine: { await owner.isMine($0, reached: $1) })
         do { try await server.listen(port: port, toOtherDevices: settings.allowsOtherDevices) } catch {
@@ -69,7 +68,7 @@ public actor HostLifetime {
         }
         let realPort = await server.port
         address = HostAddress(
-            name: plainName, process: ProcessInfo.processInfo.processIdentifier, port: realPort,
+            name: name, process: ProcessInfo.processInfo.processIdentifier, port: realPort,
             certificateMark: access.certificate.mark)
         try lock.publish(address)
         let announcement = HostAnnouncement(identity)

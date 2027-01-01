@@ -51,6 +51,11 @@ public final class HostModel {
 
     public func computer(_ id: UUID?) -> ComputerModel? { computers.first { $0.id == id } }
 
+    /// Where a new thread goes unless the person chooses: the first computer that answers, or the first to say why not.
+    var preferredComputer: ComputerModel? {
+        computers.first { $0.hasAnswered && !$0.isRefused } ?? computers.first
+    }
+
     func thread(_ ref: ThreadRef) -> ThreadState? { computer(ref.computer)?.states[ref.thread] }
 
     // MARK: Computers

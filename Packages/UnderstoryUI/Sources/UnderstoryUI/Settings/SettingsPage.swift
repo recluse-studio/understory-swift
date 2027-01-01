@@ -17,7 +17,7 @@ public struct SettingsPage: View {
 
     public init(model: HostModel) { self.model = model }
 
-    private var computer: ComputerModel? { model.computer(chosen) ?? model.computers.first }
+    private var computer: ComputerModel? { model.computer(chosen) ?? model.preferredComputer }
 
     public var body: some View {
         Group {

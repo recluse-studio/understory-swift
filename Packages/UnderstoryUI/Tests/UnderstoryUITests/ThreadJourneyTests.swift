@@ -57,6 +57,9 @@ extension WindowTests {
             try await window.wait("the other thread") { window.shows("Reconnect, then send a message to try again.") }
             #expect(!window.elements.contains { $0.value == "Not sent yet" })
             window.close()
+            let silent = ComputerModel(line) { _ in throw CancellationError() }
+            let both = HostModel(computers: [silent, computer], drafts: DraftStore(file: drafts))
+            #expect(both.preferredComputer === computer, "A computer that answers comes before one that does not")
             let reopened = HostModel(computers: [computer], drafts: DraftStore(file: drafts))
             let second = OffscreenWindow(
                 MainWindow(model: reopened, opening: ThreadRef(computer: computer.id, thread: id)))
