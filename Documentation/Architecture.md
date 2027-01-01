@@ -15,7 +15,7 @@ Apple publishes no single required layout. This one follows three Apple sources,
 ```
 understory-swift/
 ├── Understory.xcodeproj        One app target for Mac, iPhone and iPad; folders sync from disk
-├── Configuration/              Build settings, entitlements, Info.plist, background-item plist
+├── Configuration/              Build settings, entitlements and Info.plist
 ├── App/                        The app entry, menus and app icon. Nothing else
 ├── Packages/
 │   ├── UnderstoryKit/          What a thread is and how it behaves. Every platform

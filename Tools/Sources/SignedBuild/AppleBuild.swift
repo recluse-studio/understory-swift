@@ -75,10 +75,6 @@ struct AppleBuild {
         let products = try Shell.run(build + ["--show-bin-path"], in: package)
         try Shell.replace(helper(in: app), with: URL(filePath: products).appending(path: "understory"))
         try Shell.run(["strip", "-S", "-x", helper(in: app).path(percentEncoded: false)])
-        let plist = "\(SignedBuild.bundleID).host.plist"
-        try Shell.replace(
-            app.appending(path: "Contents/Library/LaunchAgents/\(plist)"),
-            with: commit.source.appending(path: "Configuration/\(plist)"))
     }
 
     /// Builds with the development identity already on this Mac. It creates and unlocks no keychain.

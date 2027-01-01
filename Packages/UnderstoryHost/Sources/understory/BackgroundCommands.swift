@@ -5,11 +5,9 @@ import UnderstoryHost
 enum BackgroundCommands {
     static func install(_ words: CommandWords) async throws {
         try words.check(allows: [])
-        let item = try await item()
-        guard !item.isInstalled else {
+        guard try await item().install() else {
             return print("Understory already starts by itself. Remove that with: understory uninstall")
         }
-        try await item.install()
         print("Understory now starts when you sign in, and is running. Remove it with: understory uninstall")
     }
 

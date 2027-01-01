@@ -21,6 +21,12 @@ It works with the agents you already have: Claude Code, Codex, Antigravity and O
 
 Agents keep working when the window is closed. Threads that wait for an answer come first in the list.
 
+To remove it, run this first, then put the app in the Trash. Your threads stay in `~/.understory`.
+
+```sh
+/Applications/Understory.app/Contents/Helpers/understory uninstall
+```
+
 ## On Linux
 
 ```sh

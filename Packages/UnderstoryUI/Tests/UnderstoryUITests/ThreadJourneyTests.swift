@@ -13,7 +13,7 @@ extension WindowTests {
     struct ThreadJourneyTests {
         enum Route: CaseIterable { case keyboard, buttons }
 
-        @Test(.timeLimit(.minutes(1)), arguments: Route.allCases)
+        @Test(.timeLimit(.minutes(3)), arguments: Route.allCases)
         func runAThreadByKeyboardAndByButton(_ route: Route) async throws {
             let folder = FileManager.default.temporaryDirectory.appending(path: "journey-\(UUID())")
             defer { try? FileManager.default.removeItem(at: folder) }

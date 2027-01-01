@@ -60,7 +60,6 @@ struct SignedBuildTests {
         let rights = try Shell.run(["codesign", "-d", "--entitlements", "-", "--xml", path])
         #expect(rights.contains("com.apple.security.app-sandbox</key><true/>"))
         #expect(!FileManager.default.fileExists(atPath: path + "/Contents/Helpers"))
-        #expect(!FileManager.default.fileExists(atPath: path + "/Contents/Library/LaunchAgents"))
     }
 
     /// Starts the host inside a signed Mac app, in a folder of its own, and has Claude answer one short message.
