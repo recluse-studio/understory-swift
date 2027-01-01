@@ -18,8 +18,8 @@ Written 30 December 2026 against Understory `96ee2647067`. Scope comes from [Den
 | 8 | Work | The host runs by itself on Mac and Linux | Done, 30 December 2026. Same printed thread on Mac and Linux; a second host is refused by process number; nothing left running; static ARM64 and x86-64 Linux programs built |
 | 9 | App | A thread can be run start to finish in the Mac app | Done, 30 December 2026. Keyboard and buttons reach the same thread, seven runs in a row; Return never approves; drafts survive another thread and a closed window; every button has a name |
 | 10 | App | Changes, settings, pairing and first run are finished | Done, 30 December 2026. 23 surfaces at three sizes: no contract problems, nothing clipped, every button full size; Poise audit passes on this app's own code |
-| 11 | App | Signed builds run on Mac, iPhone, iPad and Linux | Being repeated without practice mode. First done 30 December 2026. Build 15: the Mac, App Store and Apple-approved download apps, iPhone, iPad and both Linux programs finish the same practice thread; iPhone and iPad also finish one against the Mac's host |
-| 12 | Look | Every screen is looked at once and recorded | Not started |
+| 11 | App | Signed builds run on Mac, iPhone, iPad and Linux | Done, 1 January 2027. Build 19: the Mac, App Store and Apple-approved download apps run a real agent thread, both Linux programs answer, and the iPhone and iPad apps open |
+| 12 | Look | Every screen is looked at once and recorded | Done, 1 January 2027. 40 pictures and text pages of build 19, each question answered. What it found was fixed in one round afterwards. The pictures show private screens, so they are kept off GitHub |
 
 ## How every stage runs
 

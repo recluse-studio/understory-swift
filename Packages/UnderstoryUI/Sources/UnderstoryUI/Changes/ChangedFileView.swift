@@ -77,11 +77,8 @@ struct ChangedFileView: View {
     }
 
     private var code: some View {
-        ScrollView(.horizontal) {
-            VStack(alignment: .leading, spacing: 0) {
-                ForEach(Array(lines.enumerated()), id: \.offset) { _, line in row(line) }
-            }
-            .fixedSize(horizontal: true, vertical: false)
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(lines.enumerated()), id: \.offset) { _, line in row(line) }
         }
     }
 
@@ -92,7 +89,8 @@ struct ChangedFileView: View {
         return HStack(alignment: .firstTextBaseline, spacing: PoiseSpacing.step * 2) {
             Text(number).foregroundStyle(Color.poiseMid).frame(minWidth: 34, alignment: .trailing)
             Text(sign)
-            Text(line.text.isEmpty ? " " : line.text).fixedSize()
+            // Long lines wrap, so a change can be read without moving sideways.
+            Text(line.text.isEmpty ? " " : line.text).fixedSize(horizontal: false, vertical: true)
         }
         .font(PoiseTypography.control)
         .foregroundStyle(isChange ? Color.poiseBone : Color.poiseMid)

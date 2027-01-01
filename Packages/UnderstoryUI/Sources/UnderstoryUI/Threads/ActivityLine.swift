@@ -33,6 +33,7 @@ struct ActivityLine: View {
                         .fixedSize()
                         .padding(PoiseSpacing.gutter)
                 }
+                .fadesWhereItScrolls()
                 .background(Color.poiseShade, in: RoundedRectangle(cornerRadius: PoiseRadius.field))
             }
         }

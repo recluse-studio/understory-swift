@@ -9,6 +9,8 @@ struct MessageBox: View {
     let drafts: DraftStore
     let computer: ComputerModel
     var thread: ThreadState?
+    /// Leaves out the agent while there is little room. It is back when the keyboard goes.
+    var isShort = false
     @Binding var choice: AgentChoice
     /// Sends the message, now or after the current turn. False keeps what was typed.
     let send: (ThreadMessage, Bool) async -> Bool
@@ -44,12 +46,12 @@ struct MessageBox: View {
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: PoiseSpacing.step) {
                     attachButton
-                    AgentPicker(choice: $choice, agents: computer.agents)
+                    if !isShort { AgentPicker(choice: $choice, agents: computer.agents) }
                     Spacer(minLength: 0)
                     sendButtons
                 }
                 VStack(alignment: .leading, spacing: 0) {
-                    AgentPicker(choice: $choice, agents: computer.agents)
+                    if !isShort { AgentPicker(choice: $choice, agents: computer.agents) }
                     HStack(spacing: PoiseSpacing.step) {
                         attachButton
                         Spacer(minLength: 0)

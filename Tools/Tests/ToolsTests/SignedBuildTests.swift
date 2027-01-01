@@ -72,7 +72,11 @@ struct SignedBuildTests {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         }
         // It keeps to this Mac, so a test is never announced to the network.
-        try Data(#"{"allowsOtherDevices":false}"#.utf8).write(to: home.appending(path: "settings.json"))
+        let settings = #"""
+            {"newThread":{"agent":"claude","permission":"ask"},"usesWorktree":false,"allowsOtherDevices":false,
+            "keepsAwake":false}
+            """#
+        try Data(settings.utf8).write(to: home.appending(path: "settings.json"))
         let program = app.appending(path: "Contents/Helpers/understory").path(percentEncoded: false)
         let host = Process()
         host.executableURL = URL(filePath: program)

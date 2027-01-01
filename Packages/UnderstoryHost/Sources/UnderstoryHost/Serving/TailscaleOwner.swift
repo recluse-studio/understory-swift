@@ -35,7 +35,9 @@ struct TailscaleOwner: Sendable {
     private func read<Value: Decodable>(_ arguments: [String]) async -> Value? {
         guard let program = environment.find("tailscale") ?? environment.find(Self.macProgram),
             let process = try? ChildProcess(
-                program, arguments, folder: "/", environment: environment.variables)
+                program, arguments, folder: "/",
+                // Without this, the Mac app's own program tries to open its window when no terminal started it.
+                environment: environment.variables.merging(["TAILSCALE_BE_CLI": "1"]) { $1 })
         else { return nil }
         let clock = Task {
             try await Task.sleep(for: .seconds(5))

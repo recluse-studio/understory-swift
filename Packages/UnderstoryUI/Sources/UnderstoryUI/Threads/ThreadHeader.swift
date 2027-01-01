@@ -8,6 +8,7 @@ struct ThreadHeader: View {
     let computer: ComputerModel
     let ref: ThreadRef
     let isNarrow: Bool
+    let showsComputer: Bool
     let find: () -> Void
     let showChanges: () -> Void
     let onDelete: () -> Void
@@ -15,7 +16,7 @@ struct ThreadHeader: View {
     private var place: String {
         let project =
             computer.projects.first { $0.id == thread.project }?.name ?? URL(filePath: thread.project).lastPathComponent
-        return [project, thread.branch, computer.name].compactMap(\.self).joined(separator: " · ")
+        return [project, thread.branch, showsComputer ? computer.name : nil].compactMap(\.self).joined(separator: " · ")
     }
 
     var body: some View {

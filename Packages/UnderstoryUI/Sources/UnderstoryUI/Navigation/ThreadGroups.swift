@@ -8,7 +8,8 @@ struct ThreadGroups {
         let summary: ThreadSummary
         let project: String
         let computer: String
-        var id: ThreadRef { ref }
+        /// The status is part of it: a row that moves to another group is drawn anew, never left as it was.
+        var id: String { "\(ref) \(summary.status)" }
     }
 
     private(set) var waiting: [Entry] = []

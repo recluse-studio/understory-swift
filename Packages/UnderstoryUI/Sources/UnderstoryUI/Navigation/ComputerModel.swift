@@ -17,6 +17,8 @@ public final class ComputerModel: Identifiable {
     public private(set) var states: [ThreadID: ThreadState] = [:]
     public private(set) var agents: [AgentReport] = []
     public private(set) var settings = HostSettings()
+    /// Whether it has said which threads it has, since this app opened.
+    public private(set) var hasAnswered = false
     /// New devices waiting to be let in, on the computer itself.
     public private(set) var asking: [AskingDevice] = []
     /// The host's own ID, once it has answered.
@@ -130,6 +132,7 @@ public final class ComputerModel: Identifiable {
         switch message {
         case .overview(let threads, let projects):
             (self.threads, self.projects) = (threads, projects)
+            hasAnswered = true
             onOverview(threads)
         case .summary(let summary):
             if let index = threads.firstIndex(where: { $0.id == summary.id }) {

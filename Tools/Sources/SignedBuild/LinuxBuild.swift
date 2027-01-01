@@ -2,6 +2,7 @@
 import Foundation
 
 struct LinuxBuild {
+    /// A machine started with Rosetta. The other emulator, QEMU, sometimes crashes the Intel program as it starts.
     static let context = "colima-understory-swift"
     static let kinds = ["aarch64", "x86_64"]
     let commit: PushedCommit

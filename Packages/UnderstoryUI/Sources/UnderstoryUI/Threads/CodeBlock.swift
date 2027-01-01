@@ -34,6 +34,7 @@ struct CodeBlock: View {
                     .fixedSize()
                     .padding([.horizontal, .bottom], PoiseSpacing.gutter)
             }
+            .fadesWhereItScrolls()
         }
         .background(Color.poiseShade, in: RoundedRectangle(cornerRadius: PoiseRadius.panel))
     }

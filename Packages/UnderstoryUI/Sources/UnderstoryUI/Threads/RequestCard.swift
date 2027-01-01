@@ -5,6 +5,8 @@ import UnderstoryKit
 
 struct RequestCard: View {
     let request: PendingRequest
+    /// The thread's own folder.
+    let folder: String
     let isCurrent: Bool
     let answer: (RequestAnswer) -> Void
     @State private var wasAnswered = false
@@ -36,7 +38,7 @@ struct RequestCard: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .background(Color.poiseGround, in: RoundedRectangle(cornerRadius: PoiseRadius.field))
                 }
-                if let folder = request.folder {
+                if let folder = request.folder ?? (request.subject == .command ? folder : nil) {
                     Text("In \(folder)").font(PoiseTypography.label).foregroundStyle(Color.poiseMid).textSelection(
                         .enabled)
                 }

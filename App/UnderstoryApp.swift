@@ -39,7 +39,7 @@ struct UnderstoryApp: App {
             .windowStyle(.hiddenTitleBar)
         #endif
         #if os(macOS)
-            Settings { SettingsPage(model: model).frame(minWidth: 560, minHeight: 640) }
+            Settings { SettingsPage(model: model).frame(minWidth: 560, minHeight: 640, idealHeight: 820) }
             Window("About Understory", id: "about") { AboutView() }
                 .windowResizability(.contentSize)
                 .commandsRemoved()

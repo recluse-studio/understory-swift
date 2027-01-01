@@ -11,7 +11,9 @@ struct VisualRecordTests {
     private static let record = root.appending(path: "Documentation/VisualRecord")
 
     /// It checks that the record is whole. It does not judge the answers.
-    @Test func everyShotIsAnswered() throws {
+    /// The pictures show private screens, so they stay on the computer that took them.
+    @Test(.enabled(if: FileManager.default.fileExists(atPath: record.path)))
+    func everyShotIsAnswered() throws {
         let page = try String(contentsOf: Self.root.appending(path: "Documentation/VisualCheck.md"), encoding: .utf8)
         let shots = page.matches(of: /(?m)^\| ([MTPL][0-9]{2}) \|/).map { String($0.1) }
         #expect(shots.count == 40)

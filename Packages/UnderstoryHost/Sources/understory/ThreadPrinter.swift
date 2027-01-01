@@ -33,7 +33,7 @@ enum ThreadPrinter {
 
     static func thread(_ state: ThreadState) -> String {
         var parts = ["\(state.title)\n\(state.status.word) · \(state.choice.agent) · \(state.folder)"]
-        parts += state.items.map(item)
+        parts += state.shownItems.map(item)
         if !state.queue.isEmpty {
             parts.append("Waiting to be sent:\n" + state.queue.map { indent($0.text) }.joined(separator: "\n"))
         }
@@ -54,7 +54,7 @@ enum ThreadPrinter {
                 return "\nAnswer: \(title ?? answer.text ?? "none was needed")"
             }
             return ask(request) + "\n" + indent(request.text) + (words ?? "")
-        case .ending(.stopped): return "You stopped this turn."
+        case .ending(.stopped): return "You stopped this turn. Send a message to carry on."
         case .ending(.failed(let reason)): return "Stopped: \(reason)"
         case .ending(.finished): return ""
         case .undone(let turn): return "Turn \(turn) was undone."

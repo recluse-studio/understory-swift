@@ -27,6 +27,7 @@ struct ReplyTable: View {
             }
             .padding(PoiseSpacing.gutter)
         }
+        .fadesWhereItScrolls()
         .background(Color.poiseShade, in: RoundedRectangle(cornerRadius: PoiseRadius.panel))
     }
 

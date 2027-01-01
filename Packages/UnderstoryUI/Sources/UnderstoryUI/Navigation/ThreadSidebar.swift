@@ -108,10 +108,15 @@ struct ThreadSidebar: View {
     }
 
     private var emptyWords: some View {
-        Text(search.isEmpty ? "No threads yet." : "No thread matches “\(search)”.")
-            .font(PoiseTypography.reading)
-            .foregroundStyle(Color.poiseMid)
-            .padding(PoiseSpacing.gutter)
+        let hasAnswered = model.computers.contains(where: \.hasAnswered)
+        return Text(
+            !search.isEmpty
+                ? "No thread matches “\(search)”."
+                : hasAnswered ? "No threads yet." : "Threads show here once a computer answers."
+        )
+        .font(PoiseTypography.reading)
+        .foregroundStyle(Color.poiseMid)
+        .padding(PoiseSpacing.gutter)
     }
 
     /// Moves through the threads and to the search field without a pointer.

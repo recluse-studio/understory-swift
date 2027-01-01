@@ -114,6 +114,15 @@ public struct ThreadState: Codable, Sendable, Equatable, Identifiable {
     }
 
     /// A step reported again, such as when a command finishes, replaces its first report.
+    /// What to show. A step that still waits for an answer is left out, since its request says the same.
+    public var shownItems: [ThreadItem] {
+        let waiting = requests.map(\.text).filter { !$0.isEmpty }
+        return items.filter { item in
+            guard case .activity(let step) = item.content, step.detail.isEmpty else { return true }
+            return !waiting.contains { step.title.hasSuffix($0) }
+        }
+    }
+
     private mutating func addActivity(_ activity: Activity, _ event: ThreadEvent) {
         let index = items.lastIndex {
             if case .activity(let step) = $0.content { step.id == activity.id } else { false }

@@ -8,6 +8,8 @@ struct ThreadItemView: View {
     let ref: ThreadRef
     let computer: ComputerModel
     let currentRequest: String?
+    /// Where the thread works, for a command that does not say.
+    let folder: String
     @Environment(\.foundWords) private var foundWords
 
     var body: some View {
@@ -18,7 +20,7 @@ struct ThreadItemView: View {
         case .request(let request, nil): open(request)
         case .request(let request, let answer?): line(Self.words(for: request, answer))
         case .ending(.failed(let reason)): stopped(reason)
-        case .ending(let ending): if ending == .stopped { line("You stopped this turn.") }
+        case .ending(let ending): if ending == .stopped { line("You stopped this turn. Send a message to carry on.") }
         case .undone: line("The last turn's file changes were undone.")
         }
     }
@@ -57,7 +59,7 @@ struct ThreadItemView: View {
         if request.subject == .question {
             QuestionCard(request: request, isCurrent: isCurrent, answer: answer)
         } else {
-            RequestCard(request: request, isCurrent: isCurrent, answer: answer)
+            RequestCard(request: request, folder: folder, isCurrent: isCurrent, answer: answer)
         }
     }
 

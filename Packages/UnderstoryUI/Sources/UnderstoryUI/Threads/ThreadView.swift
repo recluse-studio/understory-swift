@@ -12,6 +12,7 @@ struct ThreadView: View {
     @State private var finder = ThreadFinder()
     @State private var preview = FilePreview()
     @State private var showsChanges = false
+    @State private var isShort = false
     @State private var widths = (window: CGFloat(0), content: CGFloat(0))
     /// How much a scroll bar takes from the thread's width, so the message box stays in line with it.
     /// It has a limit, and waits for both widths: space added here widens the thread it is measured from.
@@ -22,6 +23,8 @@ struct ThreadView: View {
     /// A comfortable line of text.
     static let readingWidth: CGFloat = 760
     private static let narrowWidth: CGFloat = 560
+    /// Less than this is left when a keyboard is up, so the conversation needs all the room there is.
+    private static let shortHeight: CGFloat = 480
 
     var body: some View {
         Group {
@@ -46,15 +49,16 @@ struct ThreadView: View {
         return VStack(spacing: 0) {
             ThreadHeader(
                 thread: thread, computer: computer, ref: ref, isNarrow: widths.window < Self.narrowWidth,
+                showsComputer: model.computers.count > 1,
                 find: { finder.isOpen = true },
                 showChanges: { showsChanges.toggle() }, onDelete: onDelete)
             if !computer.isConnected { OfflineLine(computer: computer) }
             if finder.isOpen { FindBar(finder: $finder, matches: matches) }
             items(thread, found: finder.current(matches))
             VStack(spacing: PoiseSpacing.gutter) {
-                QueuedMessages(thread: thread, computer: computer)
+                if !isShort { QueuedMessages(thread: thread, computer: computer) }
                 MessageBox(
-                    draft: .thread(ref), drafts: model.drafts, computer: computer, thread: thread,
+                    draft: .thread(ref), drafts: model.drafts, computer: computer, thread: thread, isShort: isShort,
                     choice: Binding {
                         thread.choice
                     } set: {
@@ -69,7 +73,10 @@ struct ThreadView: View {
             .padding(.bottom, PoiseSpacing.gutter)
             .padding(.trailing, scrollBar)
         }
-        .onGeometryChange(for: CGFloat.self, of: \.size.width) { widths.window = $0 }
+        .onGeometryChange(for: CGSize.self, of: \.size) {
+            widths.window = $0.width
+            isShort = $0.height < Self.shortHeight
+        }
         .focusedSceneValue(
             \.threadActions,
             ThreadActions(isSettled: thread.isSettled, isWorking: thread.isWorking) {
@@ -102,13 +109,15 @@ struct ThreadView: View {
         ScrollViewReader { scroller in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: PoiseSpacing.gutter) {
-                    ForEach(thread.items) { item in
+                    ForEach(thread.shownItems) { item in
                         ThreadItemView(
-                            item: item, ref: ref, computer: computer, currentRequest: thread.requests.first?.id
+                            item: item, ref: ref, computer: computer, currentRequest: thread.requests.first?.id,
+                            folder: thread.folder
                         )
                         .id(item.id)
                     }
                     if thread.status == .working { ThreadStatusMark(.working) }
+                    if isShort { QueuedMessages(thread: thread, computer: computer) }
                 }
                 .frame(maxWidth: Self.readingWidth)
                 .padding(PoiseSpacing.wideGutter)
