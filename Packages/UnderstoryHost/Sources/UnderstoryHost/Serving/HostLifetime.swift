@@ -84,6 +84,9 @@ public actor HostLifetime {
         }
     }
 
+    /// Whether no agent is working or waiting for an answer.
+    public var isIdle: Bool { get async { await awake.isIdle } }
+
     public func stop() async {
         await announcement.stop()
         await server.stop()

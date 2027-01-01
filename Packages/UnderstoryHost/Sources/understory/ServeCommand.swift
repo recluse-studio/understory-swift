@@ -7,11 +7,27 @@ import UnderstoryKit
 enum ServeCommand {
     static func serve(_ words: CommandWords, _ home: HostHome) async throws {
         try words.check(allows: ["port"])
+        let update = Bundle.main.executablePath.map(ProgramUpdate.init(path:))
         let host = try await HostLifetime.start(home: home, port: words.number("port") ?? ThreadServer.defaultPort)
         let address = await host.address
         say("Understory is running on \(address.name), port \(address.port). Press Control-C to stop.")
-        await waitForStop()
+        let isReplaced = await withTaskGroup(of: Bool.self) { group in
+            group.addTask {
+                await waitForStop(); return false
+            }
+            if let update {
+                group.addTask {
+                    await update.wait { await host.isIdle }; return true
+                }
+            }
+            defer { group.cancelAll() }
+            return await group.next() ?? false
+        }
         await host.stop()
+        guard isReplaced else { return }
+        update?.begin()
+        // A failure, so the system starts the new program instead.
+        throw CommandProblem("Understory was updated, and could not start again by itself.")
     }
 
     private static func say(_ text: String) {

@@ -8,6 +8,9 @@ import UnderstoryKit
 
 actor AwakeWhileWorking {
     private var working: Set<ThreadID> = []
+    private var asking: Set<ThreadID> = []
+    /// Whether the host could stop now without cutting an agent short.
+    var isIdle: Bool { working.isEmpty && asking.isEmpty }
     private var isAllowed: Bool
     #if canImport(IOKit)
         private var assertion: IOPMAssertionID?
@@ -20,6 +23,12 @@ actor AwakeWhileWorking {
 
     func watch(_ updates: AsyncStream<ServiceUpdate>) async {
         for await update in updates {
+            switch update {
+            case .summary(let thread) where thread.status == .waiting: asking.insert(thread.id)
+            case .summary(let thread): asking.remove(thread.id)
+            case .removed(let thread): asking.remove(thread)
+            default: break
+            }
             switch update {
             case .summary(let thread) where thread.status == .working: working.insert(thread.id)
             case .summary(let thread): working.remove(thread.id)

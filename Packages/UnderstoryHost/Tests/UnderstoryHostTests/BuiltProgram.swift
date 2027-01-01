@@ -31,6 +31,14 @@ struct BuiltProgram {
         throw CocoaError(.fileNoSuchFile)
     }
 
+    /// The same program at another place, where a test may replace it.
+    init(copiedTo place: URL, of name: String, home: URL) throws {
+        try FileManager.default.copyItem(atPath: Self.find(name), toPath: place.path(percentEncoded: false))
+        var variables = ProcessInfo.processInfo.environment
+        variables["UNDERSTORY_HOME"] = home.path(percentEncoded: false)
+        (path, self.variables) = (place.path(percentEncoded: false), variables)
+    }
+
     func start(_ arguments: [String]) throws -> ChildProcess {
         try ChildProcess(path, arguments, folder: "/", environment: variables)
     }
