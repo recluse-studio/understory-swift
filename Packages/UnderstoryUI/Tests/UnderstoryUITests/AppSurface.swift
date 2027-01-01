@@ -63,7 +63,7 @@ enum AppSurface: String, CaseIterable {
                 + OfflineState.content("Studio Mac", .waiting, isThisComputer: false).problems
         case .wrongVersion:
             [Refusal.updateHost, .updateDevice, .notPaired, .notAllowed].flatMap {
-                OfflineState.content("Studio Mac", .refused($0.message), isThisComputer: false).problems
+                OfflineState.content("Studio Mac", .refused($0), isThisComputer: false).problems
             }
         case .thread: PoiseMenuContract(items: ThreadMenu.Action.allCases.map { .init(title: $0.rawValue) }).problems
         default: []
@@ -101,7 +101,7 @@ enum AppSurface: String, CaseIterable {
         case .noProject: PoiseEmptyState(EmptyState.noProject, onAction: {})
         case .noAgent: PoiseEmptyState(EmptyState.noAgent(on: "Studio Mac"), onAction: {})
         case .offline, .wrongVersion:
-            let status = self == .offline ? HostConnection.Status.offline : .refused(Refusal.updateHost.message)
+            let status = self == .offline ? HostConnection.Status.offline : .refused(.updateHost)
             PoiseEmptyState(OfflineState.content("Studio Mac", status, isThisComputer: false), onAction: {})
         case .problem: PoiseNotice("Studio Mac cannot be reached, so that was not done.", undoTitle: nil, onDismiss: {})
         }

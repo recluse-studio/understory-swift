@@ -1,5 +1,6 @@
 // Asks Tailscale whether a device belongs to the same person as this computer, so it can connect at once.
 import Foundation
+import UnderstoryKit
 
 struct TailscaleOwner: Sendable {
     private struct Status: Decodable {
@@ -24,7 +25,7 @@ struct TailscaleOwner: Sendable {
     /// Both ends must be Tailscale addresses, which only a machine signed in to the same network can use.
     /// A machine with a tag belongs to nobody in particular, so it has to ask.
     func isMine(_ device: String, reached computer: String) async -> Bool {
-        guard NetworkAddresses.isTailscale(device), NetworkAddresses.isTailscale(computer),
+        guard TailscaleAddress.matches(device), TailscaleAddress.matches(computer),
             let me: Status = await read(["status", "--json", "--peers=false"]),
             let other: Answer = await read(["whois", "--json", device])
         else { return false }

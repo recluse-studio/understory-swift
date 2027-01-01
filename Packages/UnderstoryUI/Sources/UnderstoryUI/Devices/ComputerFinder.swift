@@ -10,6 +10,7 @@ final class ComputerFinder {
     /// Set when the system does not let this app look.
     private(set) var isBlocked = false
     @ObservationIgnored private let looks: Bool
+    @ObservationIgnored private var hasStopped = false
     @ObservationIgnored private var browser: NWBrowser?
 
     /// Looks on the real network.
@@ -27,6 +28,12 @@ final class ComputerFinder {
     /// Runs until the view that asked goes away.
     func look() async {
         guard looks else { return }
+        while !Task.isCancelled { await lookUntilStopped() }
+    }
+
+    /// The system stops a look when the app is left, so the next one begins afresh.
+    private func lookUntilStopped() async {
+        hasStopped = false
         let browser = NWBrowser(for: .bonjourWithTXTRecord(type: FoundHost.kind, domain: nil), using: .tcp)
         self.browser = browser
         browser.browseResultsChangedHandler = { [weak self] results, _ in
@@ -35,10 +42,14 @@ final class ComputerFinder {
         }
         browser.stateUpdateHandler = { [weak self] state in
             let isWaiting = if case .waiting = state { true } else { false }
-            MainActor.assumeIsolated { self?.isBlocked = isWaiting }
+            let isOver = if case .failed = state { true } else { false }
+            MainActor.assumeIsolated {
+                self?.isBlocked = isWaiting
+                if isOver { self?.hasStopped = true }
+            }
         }
         browser.start(queue: .main)
-        while !Task.isCancelled { try? await Task.sleep(for: .seconds(60)) }
+        while !Task.isCancelled, !hasStopped { try? await Task.sleep(for: .seconds(1)) }
         browser.cancel()
     }
 

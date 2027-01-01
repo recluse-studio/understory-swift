@@ -29,11 +29,17 @@ public struct HostIdentity: Codable, Sendable, Equatable {
 
 public enum Refusal: String, Codable, Sendable, Equatable, Error {
     case notAllowed, notPaired, updateDevice, updateHost
+    /// Found by the device itself: the computer shows a certificate other than the one it knows.
+    case replaced
+
+    /// Whether the computer has to let this device in once more, as if it were new.
+    public var needsNewPairing: Bool { self == .notPaired || self == .replaced }
 
     public var message: String {
         switch self {
         case .notAllowed: "It was not allowed on the computer. Try again, then press Allow there."
         case .notPaired: "This device was removed from that computer. Connect it again."
+        case .replaced: "Its identity changed, as it does when Understory is installed there again."
         case .updateDevice: "The computer runs a newer Understory. Update this device."
         case .updateHost: "This device runs a newer Understory. Update the computer."
         }

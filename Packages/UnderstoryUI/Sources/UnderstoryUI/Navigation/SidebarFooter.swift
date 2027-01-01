@@ -11,7 +11,7 @@ struct SidebarFooter: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(model.computers.filter { $0.status == .offline || $0.isRefused }) { computer in
-                button("\(computer.name) cannot be reached", hint: "Tries again") { computer.reconnect() }
+                button("\(computer.name) cannot be reached", hint: "Tries again") { computer.tryAgain() }
             }
             if ThisDevice.isTouch {
                 button("Connect a Computer", action: connect)

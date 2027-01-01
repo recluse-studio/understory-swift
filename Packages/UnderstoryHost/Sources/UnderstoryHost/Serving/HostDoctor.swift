@@ -70,7 +70,7 @@ public struct HostDoctor: Sendable {
         guard !addresses.isEmpty else {
             return Finding(isRight: false, text: "No network. Join one to connect a device.")
         }
-        return addresses.contains(where: NetworkAddresses.isTailscale)
+        return addresses.contains(where: TailscaleAddress.matches)
             ? Finding(isRight: true, text: "Tailscale is on, so your devices can connect from anywhere.")
             : Finding(
                 isRight: true,

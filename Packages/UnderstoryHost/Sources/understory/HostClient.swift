@@ -73,7 +73,7 @@ actor HostClient {
     private func listen() async {
         for await update in connection.updates {
             switch update {
-            case .status(.refused(let reason)): problem = reason
+            case .status(.refused(let reason)): problem = reason.message
             case .status(.offline) where hasOverview: problem = "The host stopped."
             case .message(.overview(let threads, let projects)):
                 (self.threads, self.projects) = (threads, projects)

@@ -19,6 +19,10 @@ struct SignedBuildTests {
         try Shell.run(["spctl", "-a", "-vv", Self.download.path(percentEncoded: false)])
         for app in [Self.mac, Self.download] { try checkRealThread(app) }
         try checkLinux()
+    }
+
+    /// Apart from the rest, since it takes over the person's own devices.
+    @Test func phoneBuildRunsOnEveryDevice() throws {
         for device in [DeviceInstall.iPhone, .iPad] {
             try device.install(Self.phone)
             #expect(try device.staysOpen(), "The app closed on the \(device.name)")

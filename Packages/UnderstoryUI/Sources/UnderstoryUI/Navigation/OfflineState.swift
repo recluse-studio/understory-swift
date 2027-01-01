@@ -9,8 +9,10 @@ struct OfflineState: View {
     static func content(_ name: String, _ status: HostConnection.Status, isThisComputer: Bool) -> PoiseEmptyStateContent
     {
         switch status {
-        case .refused(let reason):
-            PoiseEmptyStateContent(title: "\(name) would not connect", message: reason, actionTitle: "Try Again")
+        case .refused(let refusal):
+            PoiseEmptyStateContent(
+                title: "\(name) would not connect", message: refusal.message,
+                actionTitle: refusal.needsNewPairing ? "Connect Again" : "Try Again")
         case .waiting:
             PoiseEmptyStateContent(
                 title: "Allow this \(ThisDevice.name) on \(name)",
@@ -22,7 +24,7 @@ struct OfflineState: View {
                 title: "\(name) cannot be reached",
                 message: isThisComputer
                     ? "Understory's helper is not running. If you turned it off, turn it on in System Settings, under Login Items."
-                    : "Check that it is awake and on the same network. This reconnects by itself.",
+                    : "Check that it is awake and online, and that Understory is installed there. This reconnects by itself.",
                 actionTitle: "Try Again")
         }
     }
@@ -30,7 +32,7 @@ struct OfflineState: View {
     var body: some View {
         PoiseEmptyState(
             Self.content(computer.name, computer.status, isThisComputer: computer.isThisComputer),
-            onAction: computer.reconnect)
+            onAction: computer.tryAgain)
     }
 }
 
@@ -45,7 +47,7 @@ struct OfflineLine: View {
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
             if let action = words.actionTitle {
-                Button(action) { computer.reconnect() }.buttonStyle(.understory(.quiet))
+                Button(action) { computer.tryAgain() }.buttonStyle(.understory(.quiet))
             }
         }
         .padding(.leading, PoiseSpacing.gutter)

@@ -9,7 +9,7 @@ public actor HostConnection {
         case connected(HostIdentity)
         case offline
         /// Trying again would not help until a person acts.
-        case refused(String)
+        case refused(Refusal)
     }
 
     public enum Update: Sendable, Equatable {
@@ -24,7 +24,12 @@ public actor HostConnection {
     private let open: @Sendable (PairedComputer) async throws -> any FrameChannel
     /// Looks again before each try, for a host whose address changes when it restarts.
     private let locate: (@Sendable () async throws -> PairedComputer)?
+    /// What to call this device when it has to ask again. Nil for a connection that never asks by itself.
+    private let deviceName: String?
+    private let isOwnNetwork: @Sendable (String) -> Bool
     private var computer: PairedComputer
+    /// The pairing to go back to if asking again reaches nobody.
+    private var earlier: PairedComputer?
     private var channel: (any FrameChannel)?
     private var isWelcome = false
     private var backlog = EventBacklog()
@@ -34,12 +39,16 @@ public actor HostConnection {
     private static let pauses: [Duration] = [.milliseconds(300), .seconds(1), .seconds(3), .seconds(10)]
 
     public init(
-        _ computer: PairedComputer, locate: (@Sendable () async throws -> PairedComputer)? = nil,
+        _ computer: PairedComputer, deviceName: String? = nil,
+        isOwnNetwork: @escaping @Sendable (String) -> Bool = TailscaleAddress.matches,
+        locate: (@Sendable () async throws -> PairedComputer)? = nil,
         open: @escaping @Sendable (PairedComputer) async throws -> any FrameChannel
     ) {
         self.computer = computer
         self.open = open
         self.locate = locate
+        self.deviceName = deviceName
+        self.isOwnNetwork = isOwnNetwork
         (updates, announce) = AsyncStream.makeStream()
     }
 
@@ -60,6 +69,20 @@ public actor HostConnection {
         work?.cancel()
         await drop()
         work = Task { await stayConnected() }
+    }
+
+    /// Takes a new place for the same computer, and tries it at once. Its certificate must still be the one known.
+    public func moved(to addresses: [String], port: UInt16) async {
+        let all = addresses + computer.addresses.filter { !addresses.contains($0) }
+        guard !isWelcome, all != computer.addresses || port != computer.port else { return }
+        (computer.addresses, computer.port) = (all, port)
+        await reconnect()
+    }
+
+    /// Asks to be let in again, as a new device would. Only for when a person chose to, since it trusts who answers.
+    public func askAgain() async {
+        if let deviceName { computer.ask(as: deviceName) }
+        await reconnect()
     }
 
     public func follow(_ thread: ThreadID, after sequence: Int) async {
@@ -88,17 +111,25 @@ public actor HostConnection {
 
     private func stayConnected() async {
         var attempt = 0
+        // Said once. Later tries are quiet, or the screen would change back and forth with each of them.
+        announce.yield(.status(.connecting))
         while !Task.isCancelled {
-            announce.yield(.status(.connecting))
             do {
                 try await converse()
             } catch let refusal as Refusal {
-                announce.yield(.status(.refused(refusal.message)))
+                announce.yield(.status(.refused(refusal)))
                 return await drop()
             } catch ConnectionError.wrongCertificate {
-                announce.yield(.status(.refused("A different computer answered at this address. Connect it again.")))
-                return await drop()
+                await drop()
+                if askOnOwnNetwork() { continue }
+                announce.yield(.status(.refused(.replaced)))
+                return
             } catch {}
+            if let earlier, channel == nil {
+                (computer, self.earlier) = (earlier, nil)
+                announce.yield(.status(.refused(.replaced)))
+                return
+            }
             if isWelcome { attempt = 0 }
             await drop()
             guard !Task.isCancelled else { return }
@@ -106,6 +137,17 @@ public actor HostConnection {
             try? await Task.sleep(for: Self.pauses[min(attempt, Self.pauses.count - 1)])
             attempt += 1
         }
+    }
+
+    /// A computer set up afresh has a new certificate. Nobody else can answer at its address on the person's own
+    /// network, so there it is safe to ask again at once.
+    private func askOnOwnNetwork() -> Bool {
+        let own = computer.addresses.filter(isOwnNetwork)
+        guard let deviceName, earlier == nil, !own.isEmpty, !Task.isCancelled else { return false }
+        earlier = computer
+        computer.addresses = own
+        computer.ask(as: deviceName)
+        return true
     }
 
     private func converse() async throws {
@@ -125,14 +167,15 @@ public actor HostConnection {
         case .waiting: announce.yield(.status(.waiting))
         case .welcome(let identity, let token, let addresses):
             isWelcome = true
+            let before = computer
+            learn(identity, addresses)
             if let token {
                 // Learned once, from the line that was let in. Every later line must show the same certificate.
                 computer.certificateMark = channel?.certificateMark ?? Data()
                 computer.credential = .token(token)
-                computer.name = identity.name
-                computer.addresses = addresses + computer.addresses.filter { !addresses.contains($0) }
-                announce.yield(.paired(computer))
+                earlier = nil
             }
+            if computer != before { announce.yield(.paired(computer)) }
             announce.yield(.status(.connected(identity)))
             for (thread, sequence) in backlog.threads { try await send(.follow(thread, after: sequence)) }
         case .events(let events):
@@ -141,6 +184,15 @@ public actor HostConnection {
         case .reply(let number, let reply): waiting.removeValue(forKey: number)?.resume(returning: reply)
         default: announce.yield(.message(message))
         }
+    }
+
+    /// The computer says each time who it is and where, so the next try goes to the right place.
+    private func learn(_ identity: HostIdentity, _ addresses: [String]) {
+        guard locate == nil else { return }
+        computer.name = identity.name
+        computer.hostID = identity.id
+        let older = computer.addresses.filter { !addresses.contains($0) }
+        computer.addresses = addresses + older.prefix(4)
     }
 
     private func send(_ message: DeviceMessage) async throws {

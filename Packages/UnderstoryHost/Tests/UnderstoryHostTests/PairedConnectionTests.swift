@@ -72,7 +72,7 @@ struct PairedConnectionTests {
         let device = try #require(await access.devices.devices.first)
         #expect(await access.perform(.revoke(device: device.id), for: .device(device.id)) != .done)
         #expect(await access.perform(.revoke(device: device.id), for: .thisComputer) == .done)
-        try await returned.wait { $0.refusal == Refusal.notPaired.message }
+        try await returned.wait { $0.refusal == .notPaired }
         try await service.say("secret", in: thread)
         #expect(await returned.sequences.last == 61)
 
@@ -102,6 +102,77 @@ struct PairedConnectionTests {
         #expect(await !phone.isWaiting)
         await phone.connection.stop()
         await server.stop()
+    }
+
+    /// Installing the host again gives it a new certificate. A device must not be stuck with the old one.
+    @Test(.timeLimit(.minutes(1)), arguments: Line.allCases, [true, false])
+    func deviceRecoversWhenTheHostIsInstalledAgain(over line: Line, isOwnNetwork: Bool) async throws {
+        let (first, firstFolder) = try await Self.freshHost(port: 0)
+        defer { try? FileManager.default.removeItem(at: firstFolder) }
+        let port = await first.port
+        let host = FoundHost(id: "host", name: "Test", addresses: ["127.0.0.1"], port: UInt16(port))
+        let before = Listener(PairedComputer(asking: host, deviceName: "Phone"), line)
+        await before.connection.start()
+        try await before.wait { $0.paired != nil }
+        let paired = try #require(await before.paired)
+        await before.connection.stop()
+        await first.stop()
+
+        let phone = Listener(paired, line, isOwnNetwork: isOwnNetwork)
+        await phone.connection.start()
+        try await phone.wait { $0.changes.count { $0 == .offline } > 2 }
+        #expect(await phone.changes.count { $0 == .connecting } == 1, "The screen would change with every try")
+
+        let (second, secondFolder) = try await Self.freshHost(port: port)
+        defer { try? FileManager.default.removeItem(at: secondFolder) }
+        if !isOwnNetwork {
+            try await phone.wait { $0.refusal == .replaced }
+            #expect(await phone.paired == nil, "A stranger at this address would have been trusted")
+            await phone.connection.askAgain()
+        }
+        try await phone.wait { $0.paired != nil }
+        let again = try #require(await phone.paired)
+        #expect(again.id == paired.id && again.certificateMark != paired.certificateMark && !again.isAsking)
+        await phone.connection.stop()
+        await second.stop()
+    }
+
+    /// A router may give the computer another address while the device is away. What it announces leads back to it.
+    @Test(.timeLimit(.minutes(1)), arguments: Line.allCases)
+    func deviceFollowsAHostThatMoved(over line: Line) async throws {
+        let (server, folder) = try await Self.freshHost(port: 0)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let port = UInt16(await server.port)
+        let first = Listener(
+            PairedComputer(
+                asking: FoundHost(id: "host", name: "Test", addresses: ["127.0.0.1"], port: port), deviceName: "Phone"),
+            line)
+        await first.connection.start()
+        try await first.wait { $0.paired != nil }
+        var lost = try #require(await first.paired)
+        #expect(lost.hostID != nil)
+        await first.connection.stop()
+        lost.addresses = ["127.0.0.1"]
+        lost.port = 1
+        let phone = Listener(lost, line)
+        await phone.connection.start()
+        try await phone.wait { $0.changes.contains(.offline) }
+        await phone.connection.moved(to: ["127.0.0.1"], port: port)
+        try await phone.wait { $0.changes.contains { if case .connected = $0 { true } else { false } } }
+        await phone.connection.stop()
+        await server.stop()
+    }
+
+    private static func freshHost(port: Int) async throws -> (ThreadServer, URL) {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "fresh-\(UUID())")
+        let home = HostHome(folder: folder)
+        try home.prepare()
+        let server = ThreadServer(service: try LoggedThreads(folder: home.threads))
+        _ = try await server.start(
+            identity: HostIdentity(id: UUID(), name: "Test host"), home: home, addresses: { ["127.0.0.1"] },
+            isMine: { _, _ in true })
+        try await server.listen(port: port, toOtherDevices: false)
+        return (server, folder)
     }
 
     private static func answer(_ access: HostAccess, _ name: String, _ isAllowed: Bool) async throws {
@@ -135,18 +206,22 @@ private actor Listener {
     let connection: HostConnection
     private(set) var sequences: [Int] = []
     private(set) var threads: [ThreadSummary] = []
-    private(set) var refusal: String?
+    private(set) var refusal: Refusal?
+    private(set) var changes: [HostConnection.Status] = []
     private(set) var isWaiting = false
     private(set) var paired: PairedComputer?
     private var watcher: Task<Void, Never>?
 
-    init(_ computer: PairedComputer, _ line: Line) {
-        connection = HostConnection(computer) { try await line.open($0) }
+    init(_ computer: PairedComputer, _ line: Line, isOwnNetwork: Bool? = nil) {
+        connection = HostConnection(
+            computer, deviceName: isOwnNetwork == nil ? nil : "Phone", isOwnNetwork: { _ in isOwnNetwork == true }
+        ) { try await line.open($0) }
         Task { await watch() }
     }
 
     private func watch() async {
         for await update in connection.updates {
+            if case .status(let status) = update { changes.append(status) }
             switch update {
             case .message(.events(let events)): sequences += events.map(\.sequence)
             case .message(.overview(let threads, _)): self.threads = threads

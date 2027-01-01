@@ -3,6 +3,8 @@ import Foundation
 
 public struct PairedComputer: Codable, Sendable, Equatable, Identifiable {
     public let id: UUID
+    /// The host's own ID, which it also announces on the network. Nil until it first answers.
+    public var hostID: UUID?
     public var name: String
     public var addresses: [String]
     public var port: UInt16
@@ -29,6 +31,12 @@ public struct PairedComputer: Codable, Sendable, Equatable, Identifiable {
         self.init(
             name: host.name, addresses: host.addresses, port: host.port, certificateMark: Data(),
             credential: .asking(deviceName: deviceName))
+    }
+
+    /// Forgets the computer's certificate and this device's token, to be let in once more.
+    mutating func ask(as deviceName: String) {
+        certificateMark = Data()
+        credential = .asking(deviceName: deviceName)
     }
 
     /// True only for the first conversation with a new computer.

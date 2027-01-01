@@ -17,6 +17,10 @@ public final class HostModel {
     let greets: Bool
 
     @ObservationIgnored private let store: ComputerStore
+    @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored private let isOnTailscale: () -> Bool
+    /// Set once a person forgets a computer. After that, only they connect one.
+    private static let waitsForPerson = "waitsForPersonToConnect"
     @ObservationIgnored private var books: [UUID: NoticeBook] = [:]
     @ObservationIgnored private var hasStarted = false
     /// Tells the person, outside the app, that a thread needs them.
@@ -27,8 +31,11 @@ public final class HostModel {
 
     init(
         computers: [ComputerModel], drafts: DraftStore, store: ComputerStore = .memory,
-        finder: ComputerFinder = ComputerFinder(showing: []), greets: Bool = false
+        finder: ComputerFinder = ComputerFinder(showing: []), greets: Bool = false,
+        defaults: UserDefaults = .standard, isOnTailscale: @escaping () -> Bool = { ThisDevice.isOnTailscale }
     ) {
+        self.defaults = defaults
+        self.isOnTailscale = isOnTailscale
         self.finder = finder
         self.greets = greets
         self.drafts = drafts
@@ -68,7 +75,29 @@ public final class HostModel {
         add(ComputerModel(new))
     }
 
+    /// Whether looking on the network could help: nothing is connected yet, or a computer may have moved.
+    var needsToLook: Bool {
+        computers.isEmpty || pairedComputers.contains { computer($0.id)?.status == .offline }
+    }
+
+    /// Follows a known computer to its new address. With none known, connects the only one there is, but just over
+    /// Tailscale, where nobody else can stand in for it. Anywhere else a person chooses.
+    func notice(_ found: [FoundHost]) {
+        for paired in pairedComputers {
+            guard let model = computer(paired.id), model.status == .offline,
+                let host = found.first(where: { $0.id == paired.hostID?.uuidString })
+            else { continue }
+            model.moved(to: host)
+        }
+        guard computers.isEmpty, found.count == 1, let only = found.first, isOnTailscale(),
+            !defaults.bool(forKey: Self.waitsForPerson)
+        else { return }
+        let own = only.addresses.filter(TailscaleAddress.matches)
+        if !own.isEmpty { connect(FoundHost(id: only.id, name: only.name, addresses: own, port: only.port)) }
+    }
+
     func forget(_ computer: PairedComputer) {
+        defaults.set(true, forKey: Self.waitsForPerson)
         remove(computer.id)
         save()
     }
@@ -93,8 +122,12 @@ public final class HostModel {
 
     /// Saves a computer that let this device in. Connecting to it again replaces it, so it is never listed twice.
     private func keep(_ computer: PairedComputer) {
-        for old in pairedComputers where old.id != computer.id && old.certificateMark == computer.certificateMark {
-            remove(old.id)
+        for old in pairedComputers where old.id != computer.id {
+            let isGone = self.computer(old.id)?.status == .refused(.replaced)
+            let isSame =
+                old.certificateMark == computer.certificateMark
+                || isGone && !Set(old.addresses).isDisjoint(with: computer.addresses)
+            if isSame { remove(old.id) }
         }
         guard let index = pairedComputers.firstIndex(where: { $0.id == computer.id }) else { return }
         pairedComputers[index] = computer

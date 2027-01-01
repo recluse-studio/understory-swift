@@ -43,7 +43,8 @@ public final class ComputerModel: Identifiable {
         id = computer.id
         name = computer.name
         self.isThisComputer = isThisComputer
-        connection = HostConnection(computer, locate: locate, open: open)
+        connection = HostConnection(
+            computer, deviceName: isThisComputer ? nil : ThisDevice.name, locate: locate, open: open)
     }
 
     public var isConnected: Bool { if case .connected = status { true } else { false } }
@@ -64,6 +65,14 @@ public final class ComputerModel: Identifiable {
     }
 
     public func reconnect() { Task { await connection.reconnect() } }
+
+    func moved(to host: FoundHost) { Task { await connection.moved(to: host.addresses, port: host.port) } }
+
+    /// What the button does when this computer cannot be used.
+    func tryAgain() {
+        guard case .refused(let refusal) = status, refusal.needsNewPairing else { return reconnect() }
+        Task { await connection.askAgain() }
+    }
 
     /// Reads a thread for as long as a view shows it.
     func follow(_ thread: ThreadID) {
@@ -115,7 +124,7 @@ public final class ComputerModel: Identifiable {
     private func take(_ update: HostConnection.Update) {
         switch update {
         case .status(let status):
-            self.status = status
+            if self.status != status { self.status = status }
             guard case .connected(let identity) = status else { return asking = [] }
             hostID = identity.id.uuidString
             name = identity.name

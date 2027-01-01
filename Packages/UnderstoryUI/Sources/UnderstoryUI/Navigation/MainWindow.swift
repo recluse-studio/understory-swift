@@ -56,6 +56,9 @@ public struct MainWindow: View {
             // A phone shows one side at a time. Until a computer answers, that is the side that says what to do.
             if selection == nil { compactColumn = hasThreadsToShow ? .sidebar : .detail }
         }
+        .task(id: model.needsToLook) { if model.needsToLook { await model.finder.look() } }
+        .onChange(of: model.finder.found) { model.notice(model.finder.found) }
+        .onChange(of: model.needsToLook) { model.notice(model.finder.found) }
         .onChange(of: model.opening, initial: true) {
             guard let ref = model.opening else { return }
             selection = ref
